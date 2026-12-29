@@ -59,8 +59,10 @@ representative at an online or offline event.
 ## Enforcement
 
 Instances of abusive, harassing, or otherwise unacceptable behavior may be
-reported to the community leaders responsible for enforcement at
-askrkbapps@gmail.com.
+reported to the maintainer, [cagekame](https://github.com/cagekame), by opening an
+[issue](https://github.com/cagekame/Game-Account-Manager/issues). Issues are public: to report
+something privately, use GitHub's own
+[abuse report](https://docs.github.com/en/communities/maintaining-your-safety-on-github/reporting-abuse-or-spam).
 All complaints will be reviewed and investigated promptly and fairly.
 
 All community leaders are obligated to respect the privacy and security of the
