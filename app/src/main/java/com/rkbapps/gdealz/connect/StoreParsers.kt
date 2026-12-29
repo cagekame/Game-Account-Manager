@@ -323,6 +323,28 @@ object StoreParsers {
         .replace(Regex("\\bstandard\\s+edition\\b", RegexOption.IGNORE_CASE), " ")
         .comparable()
 
+    /**
+     * Whether [extra] is made for [game]. No source says which game a DLC belongs to, but its title
+     * starts with the game's. A number right after it means another game: "Portal 2" is not "Portal".
+     */
+    fun isExtraOf(extra: String, game: String): Boolean {
+        val base = game.replace(EDITION, " ").words()
+        val words = extra.words().let { if (it.firstOrNull() == "free" && base.firstOrNull() != "free") it.drop(1) else it }
+        return base.isNotEmpty() && words.size > base.size && words.subList(0, base.size) == base &&
+            !SEQUEL_NUMBER.matches(words[base.size])
+    }
+
+    private val EDITION = Regex(
+        "[\\s:-]+(standard|deluxe|ultimate|definitive|complete|gold|enhanced|special|goty|game of the year)(\\s+edition)?\\s*$",
+        RegexOption.IGNORE_CASE
+    )
+    private val SEQUEL_NUMBER = Regex("\\d{1,2}|i{2,3}|iv|vi{0,3}|ix|x")
+
+    private fun String.words(): List<String> = lowercase()
+        .replace(Regex("\\([^)]*\\)"), " ")
+        .replace(Regex("[\u2122\u00AE\u00A9'\u2019]"), "")
+        .split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }
+
     private fun ownedGame(store: ConnectedStore, id: String?, title: String?): OwnedGame? {
         val name = title?.trim().orEmpty()
         val key = matchKey(name)

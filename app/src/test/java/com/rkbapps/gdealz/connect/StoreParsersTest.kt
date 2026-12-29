@@ -212,4 +212,10 @@ class StoreParsersTest {
         assertEquals(order, url.toHttpUrl().queryParameter("redirectUrl"))
         assertEquals("https://www.gog.com/x", ConnectedStore.GOG.signedInUrl("https://www.gog.com/x"))
     }
+
+    @Test
+    fun epicLogin_alsoOpensTheShopSession() {
+        val shop = "https://store.epicgames.com/"
+        assertEquals(ConnectedStore.EPIC.signedInUrl(shop).toHttpUrl(), ConnectedStore.EPIC.loginUrl.toHttpUrl())
+    }
 }

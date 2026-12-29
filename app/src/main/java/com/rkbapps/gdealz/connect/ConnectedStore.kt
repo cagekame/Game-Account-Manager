@@ -2,7 +2,9 @@ package com.rkbapps.gdealz.connect
 
 import androidx.annotation.StringRes
 import com.rkbapps.gdealz.R
+import com.rkbapps.gdealz.db.entity.OwnedGame
 import com.rkbapps.gdealz.models.Giveaway
+import com.rkbapps.gdealz.models.isDlc
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
@@ -48,7 +50,10 @@ enum class ConnectedStore(
     ),
     EPIC(
         displayName = "Epic Games Store",
-        loginUrl = "https://www.epicgames.com/id/login?redirectUrl=https%3A%2F%2Fstore.epicgames.com%2F",
+        // With the shop's client id, as in [signedInUrl]: without it only the account's session is
+        // opened, and the shop, which has its own, can still refuse the order.
+        loginUrl = "https://www.epicgames.com/id/login?noHostRedirect=true" +
+            "&redirectUrl=https%3A%2F%2Fstore.epicgames.com%2F&client_id=875a3b57d3a640a6b7f9b4e883463ab4",
         domains = listOf("epicgames.com"),
         claimsDirectly = false,
         hasLibrary = true,
@@ -114,6 +119,16 @@ object LunaHosts {
 
 /** Whether the user has this game in any library that was read. [ownedKeys] is [StoreLibrary.ownedKeys]. */
 fun Giveaway.isOwned(ownedKeys: Set<String>): Boolean = StoreParsers.matchKey(title) in ownedKeys
+
+/**
+ * False only for DLC whose game the user does not have. It has to be on the same store: a DLC does
+ * not work with a copy bought elsewhere. [games] is [StoreLibrary.games].
+ */
+fun Giveaway.isUsableWith(games: List<OwnedGame>): Boolean {
+    if (!isDlc) return true
+    val store = ConnectedStore.ofUrl(openGiveawayUrl)?.name ?: return false
+    return games.any { it.store == store && StoreParsers.isExtraOf(title, it.title) }
+}
 
 /** Giveaways read straight from a store have negative ids; GamerPower's own ids are positive. */
 val Giveaway.isFromStore: Boolean get() = id < 0

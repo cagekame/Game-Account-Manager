@@ -284,7 +284,7 @@
     <string name="price_drop_notifications">Avvisi sui ribassi</string>
     <string name="price_drop_notifications_desc">Ricevi un avviso quando un preferito cala di prezzo</string>
     <string name="content_types">Tipi di contenuto</string>
-    <string name="content_types_desc">Per quali contenuti ricevere avvisi. Se scegli DLC, li vedi anche in Gratis</string>
+    <string name="content_types_desc">Per quali contenuti ricevere avvisi. I DLC sono solo per i giochi che hai sullo stesso store; se li scegli, li vedi anche in Gratis</string>
     <string name="stores_desc">Per quali store ricevere avvisi</string>
     <string name="quiet_hours">Ore silenziose</string>
     <string name="quiet_hours_desc">Trattiene gli avvisi di notte e li invia dopo</string>

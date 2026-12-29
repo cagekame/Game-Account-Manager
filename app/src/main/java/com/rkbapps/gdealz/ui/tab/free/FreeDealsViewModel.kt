@@ -7,6 +7,7 @@ import com.google.gson.Gson
 import com.rkbapps.gdealz.connect.GiveawayClaimer
 import com.rkbapps.gdealz.connect.StoreLibrary
 import com.rkbapps.gdealz.connect.isOwned
+import com.rkbapps.gdealz.connect.isUsableWith
 import com.rkbapps.gdealz.db.NotificationPreferencesRepository
 import com.rkbapps.gdealz.db.PreferenceManager
 import com.rkbapps.gdealz.db.dao.GiveawaysDao
@@ -51,9 +52,10 @@ class FreeDealsViewModel @Inject constructor(
     val giveaways = giveawaysDao.getGiveawaysByOrder()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    // A game the user already has, on any connected store, is not offered again.
-    private val allUnclaimed = giveawaysDao.getGiveawaysByClaimed(false).combine(library.ownedKeys) { items, ownedKeys ->
-        items.filterNot { it.isOwned(ownedKeys) }
+    // A game the user already has, on any connected store, is not offered again; DLC only for games they have.
+    private val allUnclaimed = giveawaysDao.getGiveawaysByClaimed(false).combine(library.games) { items, games ->
+        val ownedKeys = games.map { it.matchKey }.toSet()
+        items.filter { !it.isOwned(ownedKeys) && it.isUsableWith(games) }
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),

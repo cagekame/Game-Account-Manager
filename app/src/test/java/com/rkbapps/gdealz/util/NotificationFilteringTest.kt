@@ -9,6 +9,8 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import com.rkbapps.gdealz.connect.StoreParsers
 import com.rkbapps.gdealz.connect.isOwned
+import com.rkbapps.gdealz.connect.isUsableWith
+import com.rkbapps.gdealz.db.entity.OwnedGame
 import org.junit.Test
 
 class NotificationFilteringTest {
@@ -128,4 +130,29 @@ class NotificationFilteringTest {
     }
 
     // endregion
+
+    @Test
+    fun `DLC is offered only to who has its game on the same store`() {
+        fun owned(store: String, title: String) = listOf(OwnedGame(store, "1", title, StoreParsers.matchKey(title)))
+        val dlc = giveaway(type = "DLC").copy(
+            title = "Train Sim World 7: Metrolink Holiday Train Pack (Steam) Giveaway",
+            openGiveawayUrl = "https://store.steampowered.com/app/1/",
+        )
+        assertTrue(dlc.isUsableWith(owned("STEAM", "Train Sim World\u00AE 7")))
+        assertFalse(dlc.isUsableWith(owned("EPIC", "Train Sim World 7")))
+        assertFalse(dlc.isUsableWith(owned("STEAM", "Train Sim World")))
+        assertFalse(dlc.isUsableWith(emptyList()))
+        assertTrue(giveaway(type = "Game").isUsableWith(emptyList()))
+    }
+
+    @Test
+    fun `a DLC is matched to its game by title`() {
+        assertTrue(StoreParsers.isExtraOf("DAVE THE DIVER - Godzilla Content Pack (Steam) Giveaway", "DAVE THE DIVER"))
+        assertTrue(StoreParsers.isExtraOf("Free Rocket League Codes", "Rocket League"))
+        assertTrue(StoreParsers.isExtraOf("Control: Bonus Pack", "Control Ultimate Edition"))
+        assertTrue(StoreParsers.isExtraOf("Tom Clancy\u2019s Game: Pack", "Tom Clancy's Game"))
+        assertFalse(StoreParsers.isExtraOf("EVERSPACE 2 Decal DLC Steam Key Giveaway", "EVERSPACE"))
+        assertFalse(StoreParsers.isExtraOf("Portalarium Pack", "Portal"))
+        assertFalse(StoreParsers.isExtraOf("Alien: Isolation", "Alien: Isolation"))
+    }
 }

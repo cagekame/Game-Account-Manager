@@ -135,7 +135,7 @@ class StoreWebActivity : ComponentActivity() {
             // Epic refuses an order without a session in its shop, so that is renewed first. Its order
             // page is not documented either: refused again, the game's own page still works.
             val gamePage = intent.getStringExtra(EXTRA_FALLBACK_URL) ?: return
-            if (!request.isForMainFrame || errorResponse.statusCode !in listOf(400, 404)) return
+            if (!request.isForMainFrame || errorResponse.statusCode !in listOf(400, 401, 404)) return
             val order = intent.getStringExtra(EXTRA_URL)
             if (order != null && !hasRenewedSession) {
                 hasRenewedSession = true

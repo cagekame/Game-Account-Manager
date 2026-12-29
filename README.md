@@ -10,7 +10,7 @@ An Android app that finds free PC games on the stores you use, tells you about t
 - **Notifies you** when a new one appears, with a choice of stores, content types and quiet hours.
 - **Skips what you already own.** It reads your Steam, GOG and Epic libraries and does not suggest a game you have on any of them.
 - **Searches your games**, so you can see which account has them.
-- **Keeps DLC out of the way** unless you turn it on.
+- **Keeps DLC out of the way** unless you turn it on, and then shows it only for games you own on the same store.
 
 | Store | Sign-in | How a game is claimed | Reads your library |
 |---|---|---|---|
@@ -62,7 +62,7 @@ Un'app Android che trova i giochi PC gratis sugli store che usi, ti avvisa e ti 
 - **Ti avvisa** quando ne esce uno nuovo: scegli tu store, tipi di contenuto e ore silenziose.
 - **Salta quelli che hai già.** Legge le tue librerie Steam, GOG ed Epic e non ti propone un gioco che possiedi su una di queste.
 - **Cerca tra i tuoi giochi** e ti dice su quale account li hai.
-- **Tiene da parte i DLC**, a meno che tu non li attivi.
+- **Tiene da parte i DLC**, a meno che tu non li attivi, e poi mostra solo quelli dei giochi che hai sullo stesso store.
 
 | Store | Accesso | Come si riscatta | Legge la libreria |
 |---|---|---|---|
