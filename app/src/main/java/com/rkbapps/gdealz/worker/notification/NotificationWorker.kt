@@ -102,6 +102,9 @@ class NotificationWorker @AssistedInject constructor(
         const val PRIME_WORK_NAME = "GiveawayWorkerPrime"
         const val KEY_PRIME_ONLY = "prime_only"
 
+        /** Free games usually last for days, so there is no need to look more often. */
+        private const val CHECK_EVERY_HOURS = 3L
+
         fun cancelGiveawayWorker(context: Context) {
             Log.d("NotificationWorkerRepo", "Cancelling giveaway worker")
             WorkManager.getInstance(context).cancelUniqueWork(WORK_NAME)
@@ -134,12 +137,13 @@ class NotificationWorker @AssistedInject constructor(
                 .setRequiredNetworkType(NetworkType.CONNECTED)
                 .build()
 
-            val workRequest = PeriodicWorkRequestBuilder<NotificationWorker>(30, TimeUnit.MINUTES)
+            val workRequest = PeriodicWorkRequestBuilder<NotificationWorker>(CHECK_EVERY_HOURS, TimeUnit.HOURS)
                 .setConstraints(constraints).build()
 
             WorkManager.getInstance(context).enqueueUniquePeriodicWork(
                 WORK_NAME,
-                ExistingPeriodicWorkPolicy.CANCEL_AND_REENQUEUE,
+                // Called at every start: starting over each time would keep putting the next check off.
+                ExistingPeriodicWorkPolicy.UPDATE,
                 workRequest
             )
         }

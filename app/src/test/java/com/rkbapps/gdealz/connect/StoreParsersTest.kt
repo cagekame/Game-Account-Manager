@@ -148,6 +148,14 @@ class StoreParsersTest {
     }
 
     @Test
+    fun `followed links survive being saved`() {
+        val links = mapOf(1 to "https://store.epicgames.com/p/x?a=b c", 2 to "https://someone.itch.io/")
+        assertEquals(links, FollowedLinks.decode(FollowedLinks.encode(links)))
+        assertEquals(emptyMap<Int, String>(), FollowedLinks.decode(""))
+        assertEquals(mapOf(3 to "https://a.b/"), FollowedLinks.decode("broken\n3 https://a.b/\n4 "))
+    }
+
+    @Test
     fun steamGames_keepsGamesOnly() {
         val games = StoreParsers.steamGames(
             """{"response":{"store_items":[

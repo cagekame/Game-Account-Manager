@@ -10,7 +10,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
-import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -21,10 +20,8 @@ class GiveawayFeed @Inject constructor(
     private val stores: StoreClient,
     private val connections: StoreConnections,
     private val dao: GiveawaysDao,
+    private val followedLinks: FollowedLinks,
 ) {
-
-    /** Offers already seen to lead to another site. */
-    private val elsewhere: MutableSet<Int> = ConcurrentHashMap.newKeySet()
 
     /**
      * Null when no source could be read. A source that fails on its own keeps the offers it had,
@@ -45,7 +42,8 @@ class GiveawayFeed @Inject constructor(
         val direct = byStore.flatMap { (store, offers) ->
             offers ?: saved.values.filter { it.sourceStore == store }
         }
-        val fromGamerPower = onlyOnStores(aggregated ?: saved.values.filterNot { it.isFromStore }, saved)
+        val fromGamerPower = if (aggregated != null) onlyOnStores(aggregated) else
+            saved.values.filter { !it.isFromStore && offerStoreName(it.openGiveawayUrl) != null }
         val all = direct + StoreParsers.withoutDuplicates(fromGamerPower, direct)
         all.map { giveaway ->
             // Stores do not say when an offer started, so the day we first saw it stands.
@@ -59,30 +57,31 @@ class GiveawayFeed @Inject constructor(
      * labels do not tell them apart, so each link is followed once and only those that end on a
      * store's own page are kept, with that page as their address.
      */
-    private suspend fun onlyOnStores(giveaways: List<Giveaway>, saved: Map<Int, Giveaway>): List<Giveaway> =
-        giveaways
-            .filter { offer ->
-                offer.id !in elsewhere && offer.type in GiveawayTypes.ALL &&
-                    GiveawayPlatformNames.ALL.any { it in offer.platforms || it in offer.title }
-            }
+    private suspend fun onlyOnStores(giveaways: List<Giveaway>): List<Giveaway> {
+        val candidates = giveaways.filter { offer ->
+            offer.type in GiveawayTypes.ALL &&
+                GiveawayPlatformNames.ALL.any { it in offer.platforms || it in offer.title }
+        }
+        val known = followedLinks.load()
+        val found = candidates.filter { it.id !in known }
             .chunked(LINKS_AT_ONCE)
             .flatMap { group ->
-                coroutineScope { group.map { async { withStorePage(it, saved[it.id]) } }.awaitAll() }
+                coroutineScope {
+                    group.map { async { it.id to stores.finalAddress(it.openGiveawayUrl) } }.awaitAll()
+                }
             }
-            .filterNotNull()
+            // A link not reached this time is tried again at the next update.
+            .mapNotNull { (id, address) -> address?.let { id to it } }
+        val current = candidates.map { it.id }.toSet()
+        val addresses = known.filterKeys { it in current } + found
+        if (addresses != known) followedLinks.save(addresses)
 
-    private suspend fun withStorePage(giveaway: Giveaway, known: Giveaway?): Giveaway? {
-        val page = known?.openGiveawayUrl?.takeIf { offerStoreName(it) != null }
-            ?: stores.finalAddress(giveaway.openGiveawayUrl)
-            // Not reached this time, so it is tried again at the next update.
-            ?: return null
-        val store = offerStoreName(page)
-        if (store == null) {
-            elsewhere += giveaway.id
-            return null
+        return candidates.mapNotNull { giveaway ->
+            val page = addresses[giveaway.id] ?: return@mapNotNull null
+            // The label may name several stores, or Origin and the like: what counts is where the link leads.
+            val store = offerStoreName(page) ?: return@mapNotNull null
+            giveaway.copy(openGiveaway = page, openGiveawayUrl = page, platforms = store)
         }
-        // The label may name several stores, or Origin and the like: what counts is where the link leads.
-        return giveaway.copy(openGiveaway = page, openGiveawayUrl = page, platforms = store)
     }
 
     private suspend fun <T> attempt(name: String, block: suspend () -> T?): T? = try {
