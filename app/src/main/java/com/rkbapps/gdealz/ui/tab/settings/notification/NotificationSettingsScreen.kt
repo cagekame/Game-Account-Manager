@@ -31,7 +31,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -161,15 +160,6 @@ fun NotificationSettingsScreen(
                 }
             }
 
-            item(key = "min worth") {
-                AnimatedVisibility(prefs.giveawayEnabled) {
-                    MinWorthItem(
-                        minWorth = prefs.minWorth,
-                        onChange = { viewModel.updateMinWorth(it) }
-                    )
-                }
-            }
-
             item(key = "divider 1") { HorizontalDivider() }
 
             item(key = "quiet hours") {
@@ -274,41 +264,6 @@ private fun ValueSettingItem(
                 style = MaterialTheme.typography.labelLarge
             )
         }
-    }
-}
-
-@Composable
-private fun MinWorthItem(
-    modifier: Modifier = Modifier,
-    minWorth: Int,
-    onChange: (Int) -> Unit
-) {
-    Column(modifier = modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Text(
-                stringResource(R.string.minimum_worth),
-                style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.weight(1f)
-            )
-            Text(
-                if (minWorth <= 0) stringResource(R.string.any_worth)
-                else stringResource(R.string.worth_amount, minWorth),
-                style = MaterialTheme.typography.titleMedium
-            )
-        }
-        Text(
-            stringResource(R.string.minimum_worth_desc),
-            style = MaterialTheme.typography.labelSmall
-        )
-        Slider(
-            value = minWorth.toFloat(),
-            onValueChange = { onChange(it.toInt()) },
-            valueRange = 0f..60f,
-            steps = 11
-        )
     }
 }
 

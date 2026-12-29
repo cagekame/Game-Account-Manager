@@ -51,9 +51,6 @@ class NotificationSettingsViewModel @Inject constructor(
     fun updateTypes(value: List<String>) =
         viewModelScope.launch { repository.setTypes(value) }
 
-    fun updateMinWorth(value: Int) =
-        viewModelScope.launch { repository.setMinWorth(value) }
-
     fun updateQuietHoursEnabled(value: Boolean) =
         viewModelScope.launch { repository.setQuietHoursEnabled(value) }
 

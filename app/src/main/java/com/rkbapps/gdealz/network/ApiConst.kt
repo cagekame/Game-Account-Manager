@@ -1,5 +1,8 @@
 package com.rkbapps.gdealz.network
 
+import com.rkbapps.gdealz.connect.ConnectedStore
+import com.rkbapps.gdealz.connect.Ubisoft
+
 import android.util.Log
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -70,23 +73,16 @@ object GiveawayPlatforms {
  * filters it out, so notifying about one would deep link to an item the Free tab never lists.
  */
 object GiveawayTypes {
-    val ALL = listOf("Game", "Early Access")
-
-    /** Never offered: it is of no use without the game it belongs to. */
+    /** Listed and notified only when the user turns it on, and never claimed by itself. */
     const val DLC = "DLC"
+
+    val DEFAULT = listOf("Game", "Early Access")
+    val ALL = DEFAULT + DLC
 }
 
-/**
- * Platform display names as GamerPower returns them inside [com.rkbapps.gdealz.models.Giveaway.platforms].
- *
- * Kept static rather than derived from the cached giveaways: both fetch paths request
- * [GiveawayPlatforms.PC] only, and the table is empty on a fresh install.
- */
+/** The stores offers are shown from, named as in [com.rkbapps.gdealz.models.Giveaway.platforms]. */
 object GiveawayPlatformNames {
-    val ALL = listOf(
-        "PC", "Steam", "Epic Games Store", "GOG", "Ubisoft",
-        "Amazon Luna", "Itch.io", "DRM-Free", "Battle.net", "Origin", "VR"
-    )
+    val ALL = ConnectedStore.entries.map { it.displayName } + Ubisoft.NAME
 }
 
 object GiveawaySortingOptions {

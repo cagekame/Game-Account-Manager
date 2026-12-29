@@ -56,6 +56,7 @@ import androidx.navigation.NavHostController
 import com.rkbapps.gdealz.R
 import com.rkbapps.gdealz.models.Giveaway
 import com.rkbapps.gdealz.navigation.Routes
+import com.rkbapps.gdealz.network.GiveawayTypes
 import com.rkbapps.gdealz.ui.composables.ErrorScreen
 import com.rkbapps.gdealz.ui.composables.DealPoster
 import com.rkbapps.gdealz.ui.composables.DiscountBadge
@@ -81,7 +82,7 @@ fun FreeDealsTabExpressive(
     navController: NavHostController,
     viewModel: FreeDealsViewModel = hiltViewModel()
 ) {
-    val stores by viewModel.stores.collectAsStateWithLifecycle()
+    val hasDlc by viewModel.hasDlc.collectAsStateWithLifecycle()
     val unclaimed by viewModel.unClaimedGiveaway.collectAsStateWithLifecycle()
     val giveawayState by viewModel.giveawayState.collectAsStateWithLifecycle()
     val appliedFilter by viewModel.filter.collectAsStateWithLifecycle()
@@ -107,26 +108,31 @@ fun FreeDealsTabExpressive(
         ) {
 
 
-            if (stores.size > 1) {
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .horizontalScroll(rememberScrollState())
-                        .padding(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .horizontalScroll(rememberScrollState())
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                SelectableChip(
+                    label = stringResource(R.string.all),
+                    selected = appliedFilter.stores.isEmpty(),
+                    onClick = viewModel::showAllStores
+                )
+                viewModel.stores.forEach { store ->
                     SelectableChip(
-                        label = stringResource(R.string.all),
-                        selected = appliedFilter.stores.isEmpty(),
-                        onClick = viewModel::clearFilter
+                        label = store,
+                        selected = store in appliedFilter.stores,
+                        onClick = { viewModel.toggleStore(store) }
                     )
-                    stores.forEach { store ->
-                        SelectableChip(
-                            label = store,
-                            selected = store in appliedFilter.stores,
-                            onClick = { viewModel.toggleStore(store) }
-                        )
-                    }
+                }
+                if (hasDlc) {
+                    SelectableChip(
+                        label = GiveawayTypes.DLC,
+                        selected = appliedFilter.showDlc,
+                        onClick = viewModel::toggleDlc
+                    )
                 }
             }
 

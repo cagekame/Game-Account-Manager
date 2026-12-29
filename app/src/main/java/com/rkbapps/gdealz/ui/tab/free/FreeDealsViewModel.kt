@@ -7,15 +7,22 @@ import com.google.gson.Gson
 import com.rkbapps.gdealz.connect.GiveawayClaimer
 import com.rkbapps.gdealz.connect.StoreLibrary
 import com.rkbapps.gdealz.connect.isOwned
+import com.rkbapps.gdealz.db.NotificationPreferencesRepository
+import com.rkbapps.gdealz.db.PreferenceManager
 import com.rkbapps.gdealz.db.dao.GiveawaysDao
 import com.rkbapps.gdealz.models.FreeDealsFilter
 import com.rkbapps.gdealz.models.Giveaway
-import com.rkbapps.gdealz.util.matchesFilter
+import com.rkbapps.gdealz.models.isDlc
+import com.rkbapps.gdealz.models.visibleWith
+import com.rkbapps.gdealz.network.GiveawayPlatformNames
+import com.rkbapps.gdealz.network.GiveawayTypes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
@@ -28,6 +35,8 @@ class FreeDealsViewModel @Inject constructor(
     private val gson: Gson,
     private val giveawaysDao: GiveawaysDao,
     private val claimer: GiveawayClaimer,
+    private val preferences: PreferenceManager,
+    private val notificationPreferences: NotificationPreferencesRepository,
     library: StoreLibrary,
 ) : ViewModel() {
 
@@ -51,13 +60,14 @@ class FreeDealsViewModel @Inject constructor(
         emptyList()
     )
 
-    /** Only stores that have something to show, plus any that is selected, so it can be deselected. */
-    val stores = allUnclaimed.combine(_filter) { items, filter ->
-        (items.map { it.storeName() } + filter.stores).filter { it.isNotEmpty() }.distinct().sorted()
-    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
+    /** All of them, even with nothing to show today: the choice also holds for later offers. */
+    val stores = GiveawayPlatformNames.ALL
+
+    val hasDlc = allUnclaimed.map { items -> items.any { it.isDlc } }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     val unClaimedGiveaway = allUnclaimed.combine(_filter){ items, filter ->
-        items.filter { it.matchesFilter(filter.stores, filter.types) }
+        items.visibleWith(filter)
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
@@ -68,6 +78,18 @@ class FreeDealsViewModel @Inject constructor(
 
 
     init {
+        viewModelScope.launch {
+            val saved = preferences.getObjectSynchronous(PreferenceManager.HOME_STORES, Array<String>::class.java)
+            _filter.update { it.copy(stores = saved.orEmpty().filter { store -> store in stores }) }
+            _filter.map { it.stores }.distinctUntilChanged().drop(1).collect {
+                preferences.saveObject(PreferenceManager.HOME_STORES, it)
+            }
+        }
+        // DLC chosen in the settings is listed from the start; the chip changes it for the moment.
+        viewModelScope.launch {
+            notificationPreferences.preferences.map { GiveawayTypes.DLC in it.types }.distinctUntilChanged()
+                .collect { chosen -> _filter.update { it.copy(showDlc = chosen) } }
+        }
         viewModelScope.launch {
             repository.getFreeGames()
         }
@@ -90,6 +112,10 @@ class FreeDealsViewModel @Inject constructor(
     fun toggleStore(store: String) = _filter.update {
         it.copy(stores = if (store in it.stores) it.stores - store else it.stores + store)
     }
+
+    fun showAllStores() = _filter.update { it.copy(stores = emptyList()) }
+
+    fun toggleDlc() = _filter.update { it.copy(showDlc = !it.showDlc) }
 
     fun clearFilter(){
         _filter.value = FreeDealsFilter()

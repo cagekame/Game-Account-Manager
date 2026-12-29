@@ -69,7 +69,6 @@ fun FreeDealsTab(
     viewModel: FreeDealsViewModel = hiltViewModel()
 ) {
 
-    val stores by viewModel.stores.collectAsStateWithLifecycle()
     val types by viewModel.types.collectAsStateWithLifecycle()
     val giveaways = viewModel.giveaways.collectAsStateWithLifecycle()
     val unClaimedGiveaway = viewModel.unClaimedGiveaway.collectAsStateWithLifecycle()
@@ -116,7 +115,7 @@ fun FreeDealsTab(
                 contentWindowInsets = { WindowInsets(top = 0.dp) }
             ) {
                 FilterBottomSheet(
-                    stores = stores.toList(),
+                    stores = viewModel.stores,
                     types = types,
                     appliedFilters = appliedFilter,
                     onClearFilters = {

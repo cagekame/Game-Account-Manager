@@ -3,6 +3,7 @@ package com.rkbapps.gdealz.db
 import androidx.datastore.preferences.core.Preferences
 import com.google.gson.Gson
 import com.rkbapps.gdealz.models.NotificationPreferences
+import com.rkbapps.gdealz.network.GiveawayPlatformNames
 import com.rkbapps.gdealz.network.GiveawayTypes
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
@@ -40,9 +41,6 @@ class NotificationPreferencesRepository @Inject constructor(
     suspend fun setTypes(value: List<String>) =
         prefManager.saveStringPreference(PreferenceManager.NOTIFICATION_TYPES, gson.toJson(value))
 
-    suspend fun setMinWorth(value: Int) =
-        prefManager.saveIntPreference(PreferenceManager.NOTIFICATION_MIN_WORTH, value)
-
     suspend fun setQuietHoursEnabled(value: Boolean) =
         prefManager.saveBooleanPreference(PreferenceManager.IS_QUIET_HOURS_ENABLED, value)
 
@@ -53,10 +51,10 @@ class NotificationPreferencesRepository @Inject constructor(
 
     private fun Preferences.toNotificationPreferences() = NotificationPreferences(
         giveawayEnabled = this[PreferenceManager.IS_GIVEAWAY_NOTIFICATION_ENABLED] ?: true,
-        platforms = decodeList(this[PreferenceManager.NOTIFICATION_PLATFORMS]),
-        // A type that is no longer offered must not be left as the only one allowed.
-        types = decodeList(this[PreferenceManager.NOTIFICATION_TYPES]).filter { it in GiveawayTypes.ALL },
-        minWorth = this[PreferenceManager.NOTIFICATION_MIN_WORTH] ?: 0,
+        // A store or type that is no longer offered must not be left as the only one allowed.
+        platforms = decodeList(this[PreferenceManager.NOTIFICATION_PLATFORMS]).filter { it in GiveawayPlatformNames.ALL },
+        types = decodeList(this[PreferenceManager.NOTIFICATION_TYPES]).filter { it in GiveawayTypes.ALL }
+            .ifEmpty { GiveawayTypes.DEFAULT },
         quietHoursEnabled = this[PreferenceManager.IS_QUIET_HOURS_ENABLED] ?: false,
         quietHoursStart = this[PreferenceManager.QUIET_HOURS_START] ?: DEFAULT_QUIET_START,
         quietHoursEnd = this[PreferenceManager.QUIET_HOURS_END] ?: DEFAULT_QUIET_END,

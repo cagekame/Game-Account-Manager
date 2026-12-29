@@ -30,6 +30,7 @@
     <string name="buy_me_a_coffee">请我喝杯咖啡</string>
     <string name="notifications_enabled">已启用通知</string>
     <string name="notifications_disabled">已禁用通知</string>
+    <string name="free_on_store">在 %1$s 免费领取</string>
     <string name="check_out_giveaway">看看这个价值 %1$s 的赠品游戏</string>
     <string name="language">语言</string>
     <string name="select_language">选择语言</string>
@@ -310,10 +311,6 @@
     <string name="content_types">内容类型</string>
     <string name="content_types_desc">接收哪些类型的免费活动通知</string>
     <string name="stores_desc">接收哪些商店的通知</string>
-    <string name="minimum_worth">最低价值</string>
-    <string name="minimum_worth_desc">未标明价值的免费活动始终会通知</string>
-    <string name="any_worth">不限</string>
-    <string name="worth_amount">$%1$d</string>
     <string name="quiet_hours">免打扰时段</string>
     <string name="quiet_hours_desc">夜间暂缓通知，结束后再送达</string>
     <string name="quiet_hours_start">开始</string>
@@ -328,8 +325,6 @@
     <string name="clear_selection">清除</string>
     <string name="channel_group_giveaways">免费活动</string>
     <string name="channel_free_games">免费游戏</string>
-    <string name="channel_free_dlc">免费 DLC 和物品</string>
-    <string name="channel_other_giveaways">其他免费活动</string>
     <string name="test_notification_title">Game Account Manager 通知运行正常</string>
     <string name="test_notification_message">免费活动提醒将如此显示。</string>
     <string name="new_giveaways_summary">%1$d 个新的免费活动</string>

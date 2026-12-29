@@ -31,7 +31,7 @@ class ClaimNotifier @Inject constructor(@ApplicationContext private val context:
         }
 
         NotificationChannels.createGiveawayChannels(context)
-        val notification = NotificationCompat.Builder(context, NotificationChannels.channelIdFor(giveaway.type))
+        val notification = NotificationCompat.Builder(context, NotificationChannels.GAME_CHANNEL_ID)
             .setSmallIcon(R.drawable.console)
             .setContentTitle(giveaway.title)
             .setContentText(text)

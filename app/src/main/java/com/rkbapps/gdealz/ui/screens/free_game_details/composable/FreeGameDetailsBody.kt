@@ -95,12 +95,6 @@ fun FreeGameDetailsBody(modifier: Modifier = Modifier,giveaway: Giveaway?) {
                 )
             }
 
-            Text(
-                stringResource(R.string.instruction),
-                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold)
-            )
-            Text(giveaway?.instructions ?: "")
-
         }
     }
 }

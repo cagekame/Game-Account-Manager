@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -76,19 +75,12 @@ import com.rkbapps.gdealz.ui.composables.DiscountBadge
 import com.rkbapps.gdealz.ui.tab.free.parseApiDate
 import com.rkbapps.gdealz.ui.tab.free.rememberNow
 import com.rkbapps.gdealz.ui.tab.free.storeName
-import com.rkbapps.gdealz.ui.theme.BrandShapes
 import com.rkbapps.gdealz.ui.theme.PriceTextStyles
 import com.rkbapps.gdealz.ui.theme.extendedColors
 import java.text.SimpleDateFormat
 
 private val PageSidePadding = 16.dp
 private val HeroHeight = 260.dp
-
-/** GamerPower sends instructions as numbered lines; the number is drawn by the step itself. */
-private fun Giveaway.claimSteps(): List<String> =
-    instructions.split(Regex("\\r?\\n"))
-        .map { it.trim().replace(Regex("^\\d+[.)]\\s*"), "") }
-        .filter { it.isNotEmpty() }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @SuppressLint("UnusedMaterial3ScaffoldPaddingParameter")
@@ -201,8 +193,6 @@ fun FreeGameDetailsScreenExpressive(
                     published = published?.let(dateFormat::format) ?: notAvailable,
                     ends = end?.let(dateFormat::format) ?: notAvailable,
                 )
-                val steps = remember(giveaway.instructions) { giveaway.claimSteps() }
-                if (steps.isNotEmpty()) HowToClaim(steps)
                 About(giveaway.description)
             }
             ClaimActions(
@@ -393,68 +383,6 @@ private fun Fact(label: String, value: String, shape: RoundedCornerShape, modifi
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )
         Text(text = value, style = MaterialTheme.typography.titleSmall)
-    }
-}
-
-@Composable
-private fun HowToClaim(steps: List<String>) {
-    val extended = MaterialTheme.extendedColors
-    val colors = MaterialTheme.colorScheme
-
-    Column(modifier = Modifier.padding(horizontal = PageSidePadding)) {
-        Text(
-            text = stringResource(R.string.how_to_claim),
-            style = MaterialTheme.typography.headlineSmallEmphasized,
-            modifier = Modifier.padding(start = 4.dp, end = 4.dp, top = 4.dp, bottom = 12.dp)
-        )
-        steps.forEachIndexed { index, step ->
-            ClaimStep(
-                number = index + 1,
-                title = step,
-                chip = if (index == 0) extended.giftFill else colors.surfaceContainerHigh,
-                onChip = if (index == 0) extended.onGiftFill else colors.onSurface,
-                hasNext = index < steps.lastIndex,
-            )
-        }
-    }
-}
-
-@Composable
-private fun ClaimStep(number: Int, title: String, chip: Color, onChip: Color, hasNext: Boolean) {
-    Row(
-        modifier = Modifier.height(IntrinsicSize.Min),
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Column(
-            modifier = Modifier.fillMaxHeight(),
-            horizontalAlignment = Alignment.CenterHorizontally
-        ) {
-            Box(
-                modifier = Modifier
-                    .size(40.dp)
-                    .background(chip, BrandShapes.score),
-                contentAlignment = Alignment.Center
-            ) {
-                Text(text = number.toString(), style = PriceTextStyles.small, color = onChip)
-            }
-            if (hasNext) {
-                Box(
-                    modifier = Modifier
-                        .padding(vertical = 4.dp)
-                        .width(2.dp)
-                        .weight(1f)
-                        .background(MaterialTheme.colorScheme.outlineVariant)
-                )
-            }
-        }
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(top = 8.dp, bottom = 20.dp),
-            verticalArrangement = Arrangement.spacedBy(3.dp)
-        ) {
-            Text(text = title, style = MaterialTheme.typography.titleMedium)
-        }
     }
 }
 

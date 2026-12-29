@@ -31,9 +31,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.LargeFlexibleTopAppBar
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
-import androidx.compose.material3.SliderState
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -64,9 +61,7 @@ import com.rkbapps.gdealz.ui.tab.settings.RowAction
 import com.rkbapps.gdealz.ui.tab.settings.SettingsRow
 import com.rkbapps.gdealz.ui.tab.settings.SettingsRowItem
 import com.rkbapps.gdealz.ui.theme.GroupedListShapes
-import com.rkbapps.gdealz.ui.theme.PriceTextStyles
 import com.rkbapps.gdealz.ui.theme.extendedColors
-import kotlin.math.roundToInt
 
 private enum class QuietHourTarget { Start, End }
 
@@ -86,7 +81,7 @@ fun NotificationSettingsScreenExpressive(
     val giftAccent = GroupAccent(MaterialTheme.extendedColors.giftContainer, MaterialTheme.extendedColors.onGiftContainer)
     val deliveryAccent = GroupAccent(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
 
-    val giveawayRows = if (prefs.giveawayEnabled) 4 else 1
+    val giveawayRows = if (prefs.giveawayEnabled) 3 else 1
     val deliveryRows = if (prefs.quietHoursEnabled) 4 else 3
 
     quietHourTarget?.let { target ->
@@ -150,6 +145,7 @@ fun NotificationSettingsScreenExpressive(
                         options = viewModel.typeOptions,
                         selected = prefs.types,
                         onChange = { viewModel.updateTypes(it) },
+                        everything = viewModel.typeOptions,
                         shape = GroupedListShapes.forIndex(1, giveawayRows),
                         modifier = Modifier
                             .animateItem()
@@ -164,16 +160,6 @@ fun NotificationSettingsScreenExpressive(
                         selected = prefs.platforms,
                         onChange = { viewModel.updatePlatforms(it) },
                         shape = GroupedListShapes.forIndex(2, giveawayRows),
-                        modifier = Modifier
-                            .animateItem()
-                            .padding(top = RowGap)
-                    )
-                }
-                item(key = "min_worth") {
-                    MinWorthCard(
-                        minWorth = prefs.minWorth,
-                        onChange = { viewModel.updateMinWorth(it) },
-                        shape = GroupedListShapes.forIndex(3, giveawayRows),
                         modifier = Modifier
                             .animateItem()
                             .padding(top = RowGap)
@@ -281,7 +267,7 @@ private fun CardHeading(title: String, summary: String) {
     )
 }
 
-/** An empty selection means "no restriction", so "All" is the chip that clears it. */
+/** [everything] is what the "All" chip selects: by default an empty selection, meaning "no restriction". */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MultiSelectCard(
@@ -292,6 +278,7 @@ private fun MultiSelectCard(
     onChange: (List<String>) -> Unit,
     shape: Shape,
     modifier: Modifier = Modifier,
+    everything: List<String> = emptyList(),
 ) {
     SettingsCard(shape = shape, modifier = modifier) {
         CardHeading(title, summary)
@@ -301,8 +288,8 @@ private fun MultiSelectCard(
         ) {
             SelectableChip(
                 label = stringResource(R.string.all_selected),
-                selected = selected.isEmpty(),
-                onClick = { onChange(emptyList()) }
+                selected = selected.toSet() == everything.toSet(),
+                onClick = { onChange(everything) }
             )
             options.forEach { option ->
                 SelectableChip(
@@ -312,48 +299,6 @@ private fun MultiSelectCard(
                 )
             }
         }
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun MinWorthCard(
-    minWorth: Int,
-    onChange: (Int) -> Unit,
-    shape: Shape,
-    modifier: Modifier = Modifier,
-) {
-    // Follows the finger locally and saves once on release, so a drag doesn't write every step.
-    val sliderState = remember(minWorth) {
-        SliderState(value = minWorth.toFloat(), steps = 11, trackRange = 0f..60f)
-    }
-    val amount = sliderState.value.roundToInt()
-
-    SettingsCard(shape = shape, modifier = modifier) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Column(modifier = Modifier.weight(1f)) {
-                CardHeading(stringResource(R.string.minimum_worth), stringResource(R.string.minimum_worth_desc))
-            }
-            Text(
-                text = if (amount <= 0) stringResource(R.string.any_worth) else stringResource(R.string.worth_amount, amount),
-                style = PriceTextStyles.medium,
-                color = MaterialTheme.colorScheme.primary,
-                modifier = Modifier.padding(start = 12.dp)
-            )
-        }
-        Slider(
-            state = sliderState,
-            onValueChange = { sliderState.value = it },
-            onValueChangeFinished = { onChange(sliderState.value.roundToInt()) },
-            track = {
-                SliderDefaults.Track(
-                    sliderState = it,
-                    trackCornerSize = 8.dp,
-                    modifier = Modifier.height(16.dp),
-                )
-            },
-            modifier = Modifier.padding(top = 6.dp)
-        )
     }
 }
 

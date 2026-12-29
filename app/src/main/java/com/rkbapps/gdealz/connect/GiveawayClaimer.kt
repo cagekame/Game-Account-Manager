@@ -8,6 +8,7 @@ import androidx.core.net.toUri
 import com.rkbapps.gdealz.R
 import com.rkbapps.gdealz.db.dao.GiveawaysDao
 import com.rkbapps.gdealz.models.Giveaway
+import com.rkbapps.gdealz.models.isDlc
 import com.rkbapps.gdealz.worker.claim.ClaimWorker
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
@@ -44,7 +45,7 @@ class GiveawayClaimer @Inject constructor(
     suspend fun autoClaim(giveaways: List<Giveaway>) {
         if (!connections.isAutoClaimEnabled()) return
         val ownedKeys = library.ownedKeys.first()
-        giveaways.filter { !it.isClaimed && !it.isOwned(ownedKeys) }.forEach { giveaway ->
+        giveaways.filter { !it.isClaimed && !it.isDlc && !it.isOwned(ownedKeys) }.forEach { giveaway ->
             if (canClaimDirectly(giveaway) && giveaway.id !in connections.attemptedClaims()) {
                 claim(giveaway)
             }
@@ -113,17 +114,9 @@ class GiveawayClaimer @Inject constructor(
         if (store != null && store in connected) {
             return StoreWebActivity.claimIntent(context, store, withOrderLink(giveaway))
         }
-        // GamerPower's links lead to the store through its own site. Followed here, so the page
-        // opens where the user is signed in and not in the browser, where they are not.
-        if (store == null && connected.any { giveaway.platforms.contains(it.displayName, ignoreCase = true) }) {
-            val page = stores.finalAddress(giveaway.openGiveawayUrl)
-            val owner = page?.let(ConnectedStore::ofUrl)
-            if (page != null && owner != null && owner in connected) {
-                return StoreWebActivity.claimIntent(
-                    context, owner, giveaway.copy(openGiveaway = page, openGiveawayUrl = page)
-                )
-            }
-        }
+        // Found through GamerPower, but on a store where the user is signed in here and not in the browser.
+        val owner = ConnectedStore.ofUrl(giveaway.openGiveawayUrl)
+        if (owner != null && owner in connected) return StoreWebActivity.claimIntent(context, owner, giveaway)
         return Intent(Intent.ACTION_VIEW, giveaway.openGiveawayUrl.toUri())
     }
 }

@@ -27,9 +27,9 @@ import com.rkbapps.gdealz.db.dao.GiveawaysDao
 import com.rkbapps.gdealz.models.Giveaway
 import com.rkbapps.gdealz.models.NotificationPreferences
 import com.rkbapps.gdealz.navigation.DeepLinkBasePaths
+import com.rkbapps.gdealz.ui.tab.free.storeName
 import com.rkbapps.gdealz.util.UiState
 import com.rkbapps.gdealz.util.matchesFilter
-import com.rkbapps.gdealz.util.meetsMinWorth
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -60,7 +60,7 @@ class NotificationWorkerRepository @Inject constructor(
     ): List<Giveaway> {
         val ownedKeys = library.ownedKeys.first()
         return giveaways.filter {
-            it.matchesFilter(prefs.platforms, prefs.types) && it.meetsMinWorth(prefs.minWorth) &&
+            it.matchesFilter(prefs.platforms, prefs.types) &&
                 // Already in the user's library, or about to be: the claim sends its own notification.
                 !it.isClaimed && !claimer.willAutoClaim(it) &&
                 !it.isOwned(ownedKeys)
@@ -153,7 +153,7 @@ class NotificationWorkerRepository @Inject constructor(
      * giveaways is delivered at once.
      */
     private fun buildSummaryNotification(context: Context, giveaways: List<Giveaway>): Notification =
-        NotificationCompat.Builder(context, NotificationChannels.channelIdFor(giveaways.first().type))
+        NotificationCompat.Builder(context, NotificationChannels.GAME_CHANNEL_ID)
             .setSmallIcon(R.drawable.console)
             .setContentTitle(context.getString(R.string.new_giveaways_summary, giveaways.size))
             .setStyle(
@@ -201,15 +201,22 @@ class NotificationWorkerRepository @Inject constructor(
         }
     }
 
+    /** Offers read straight from a store have no listed value, so it is only added when known. */
+    private fun notificationText(context: Context, giveaway: Giveaway): String = listOfNotNull(
+        context.getString(R.string.free_on_store, giveaway.storeName()),
+        giveaway.worth.takeIf { it.isNotBlank() && it != "N/A" }
+            ?.let { context.getString(R.string.check_out_giveaway, it) },
+    ).joinToString(" · ")
+
     private suspend fun buildNotification(context: Context, giveaway: Giveaway): Notification{
 
         val pendingIntent = claimPendingIntent(context, giveaway.id, giveaway.id)
 
-        val notification = NotificationCompat.Builder(context, NotificationChannels.channelIdFor(giveaway.type))
+        val notification = NotificationCompat.Builder(context, NotificationChannels.GAME_CHANNEL_ID)
             .setSmallIcon(R.drawable.console)
             .setGroup(NOTIFICATION_GROUP_KEY)
             .setContentTitle(context.getString(R.string.new_giveaway, giveaway.title))
-            .setContentText(context.getString(R.string.check_out_giveaway, giveaway.worth))
+            .setContentText(notificationText(context, giveaway))
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(pendingIntent)

@@ -1,9 +1,11 @@
 package com.rkbapps.gdealz.util
 
+import com.rkbapps.gdealz.models.FreeDealsFilter
 import com.rkbapps.gdealz.models.Giveaway
+import com.rkbapps.gdealz.models.NotificationPreferences
+import com.rkbapps.gdealz.models.visibleWith
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import com.rkbapps.gdealz.connect.StoreParsers
 import com.rkbapps.gdealz.connect.isOwned
@@ -62,25 +64,27 @@ class NotificationFilteringTest {
 
     // endregion
 
-    // region worth parsing
+    // region DLC in the Free tab
 
     @Test
-    fun `parses a plain price`() {
-        assertEquals(29.99, "\$29.99".toWorthAmount()!!, 0.001)
-    }
-
-    @Test
-    fun `parses a price with a thousands separator`() {
-        assertEquals(1299.00, "\$1,299.00".toWorthAmount()!!, 0.001)
-    }
-
-    @Test
-    fun `unpriced giveaways have no amount`() {
-        assertNull("N/A".toWorthAmount())
-        assertNull("".toWorthAmount())
+    fun `DLC is hidden until asked for, then listed below the games`() {
+        val dlc = giveaway(type = "DLC")
+        val game = giveaway(type = "Game")
+        assertEquals(listOf(game), listOf(dlc, game).visibleWith(FreeDealsFilter()))
+        assertEquals(listOf(game, dlc), listOf(dlc, game).visibleWith(FreeDealsFilter(showDlc = true)))
+        assertEquals(listOf(dlc), listOf(dlc, game).visibleWith(FreeDealsFilter(types = listOf("DLC"))))
     }
 
     // endregion
+
+    @Test
+    fun `DLC is notified only when chosen in the settings`() {
+        val dlc = giveaway(type = "DLC")
+        val prefs = NotificationPreferences()
+        assertFalse(dlc.matchesFilter(prefs.platforms, prefs.types))
+        assertTrue(giveaway(type = "Game").matchesFilter(prefs.platforms, prefs.types))
+        assertTrue(dlc.matchesFilter(prefs.platforms, prefs.types + "DLC"))
+    }
 
     // region filter matching
 
@@ -107,24 +111,6 @@ class NotificationFilteringTest {
         val g = giveaway(platforms = "Epic Games Store", type = "DLC")
         assertFalse(g.matchesFilter(listOf("Steam"), listOf("DLC")))
         assertTrue(g.matchesFilter(listOf("Epic Games Store"), listOf("DLC")))
-    }
-
-    @Test
-    fun `unpriced giveaways pass any threshold`() {
-        assertTrue(giveaway(worth = "N/A").meetsMinWorth(20))
-        assertTrue(giveaway(worth = "").meetsMinWorth(20))
-    }
-
-    @Test
-    fun `min worth compares against the listed value`() {
-        assertTrue(giveaway(worth = "\$29.99").meetsMinWorth(20))
-        assertFalse(giveaway(worth = "\$9.99").meetsMinWorth(20))
-        assertTrue(giveaway(worth = "\$20.00").meetsMinWorth(20))
-    }
-
-    @Test
-    fun `a zero threshold is disabled`() {
-        assertTrue(giveaway(worth = "\$0.99").meetsMinWorth(0))
     }
 
     // endregion

@@ -63,28 +63,6 @@ fun Giveaway.matchesFilter(platforms: List<String>, types: List<String>): Boolea
 }
 
 /**
- * Parses GamerPower's `worth` field, e.g. "$29.99" or "$1,299.00", into a plain amount.
- *
- * Returns null when there is no price to compare - most commonly the literal "N/A", which a large
- * share of giveaways carry. Callers must treat null as passing any threshold, otherwise setting a
- * minimum worth would silently suppress most notifications.
- */
-fun String.toWorthAmount(): Double? =
-    replace(Regex("[^0-9.]"), "").takeIf { it.isNotBlank() }?.toDoubleOrNull()
-
-/**
- * Whether a giveaway clears a minimum-worth threshold.
- *
- * A giveaway with no listed value always passes: GamerPower reports "N/A" for a large share of
- * them, so treating that as zero would make even a $1 threshold suppress most notifications.
- */
-fun Giveaway.meetsMinWorth(minWorth: Int): Boolean {
-    if (minWorth <= 0) return true
-    val amount = worth.toWorthAmount() ?: return true
-    return amount >= minWorth
-}
-
-/**
  * Whether [nowHour] falls inside a quiet-hours window.
  *
  * Handles windows that wrap past midnight (22 -> 8). The window is start-inclusive and

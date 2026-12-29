@@ -30,6 +30,7 @@
     <string name="buy_me_a_coffee">আমাকে একটি কফি খাওয়ান</string>
     <string name="notifications_enabled">নোটিফিকেশন চালু আছে</string>
     <string name="notifications_disabled">নোটিফিকেশন বন্ধ আছে</string>
+    <string name="free_on_store">%1$s-এ বিনামূল্যে</string>
     <string name="check_out_giveaway">%1$s মূল্যের এই গিভঅ্যাওয়েটি দেখুন</string>
     <string name="language">ভাষা</string>
     <string name="select_language">ভাষা নির্বাচন করুন</string>
@@ -314,10 +315,6 @@
     <string name="content_types">কনটেন্টের ধরন</string>
     <string name="content_types_desc">কোন ধরনের গিভঅ্যাওয়ের নোটিফিকেশন পাবেন</string>
     <string name="stores_desc">কোন স্টোরের নোটিফিকেশন পাবেন</string>
-    <string name="minimum_worth">সর্বনিম্ন মূল্য</string>
-    <string name="minimum_worth_desc">যেসব গিভঅ্যাওয়ের মূল্য দেওয়া নেই সেগুলো সবসময় আসবে</string>
-    <string name="any_worth">যেকোনো</string>
-    <string name="worth_amount">$%1$d</string>
     <string name="quiet_hours">নীরব সময়</string>
     <string name="quiet_hours_desc">রাতে নোটিফিকেশন আটকে রেখে পরে পাঠান</string>
     <string name="quiet_hours_start">শুরু</string>
@@ -332,8 +329,6 @@
     <string name="clear_selection">মুছুন</string>
     <string name="channel_group_giveaways">গিভঅ্যাওয়ে</string>
     <string name="channel_free_games">ফ্রি গেম</string>
-    <string name="channel_free_dlc">ফ্রি DLC ও লুট</string>
-    <string name="channel_other_giveaways">অন্যান্য গিভঅ্যাওয়ে</string>
     <string name="test_notification_title">Game Account Manager নোটিফিকেশন কাজ করছে</string>
     <string name="test_notification_message">গিভঅ্যাওয়ে অ্যালার্ট এমন দেখাবে।</string>
     <string name="new_giveaways_summary">%1$dটি নতুন গিভঅ্যাওয়ে</string>

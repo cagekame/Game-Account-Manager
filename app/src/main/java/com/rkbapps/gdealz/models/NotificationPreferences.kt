@@ -1,17 +1,17 @@
 package com.rkbapps.gdealz.models
 
+import com.rkbapps.gdealz.network.GiveawayTypes
+
 /**
  * User's notification choices.
  *
- * [platforms] and [types] follow the same convention as [FreeDealsFilter]: an empty list means
- * "no restriction", not "nothing selected".
+ * An empty [platforms] means "no restriction", not "nothing selected". [types] is never empty: DLC
+ * has to be chosen, so it cannot be part of an unspoken "everything".
  */
 data class NotificationPreferences(
     val giveawayEnabled: Boolean = true,
     val platforms: List<String> = emptyList(),
-    val types: List<String> = emptyList(),
-    /** Whole currency units. 0 disables the threshold. */
-    val minWorth: Int = 0,
+    val types: List<String> = GiveawayTypes.DEFAULT,
     val quietHoursEnabled: Boolean = false,
     /** Hour of day, 0..23. */
     val quietHoursStart: Int = 22,

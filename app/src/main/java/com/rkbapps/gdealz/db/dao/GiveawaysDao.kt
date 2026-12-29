@@ -37,7 +37,7 @@ interface GiveawaysDao {
     @Query("select platforms from giveaways order by publishedDate DESC")
     fun getPlatforms(): Flow<List<String>>
 
-    @Query("select type from giveaways where type not in ('Other', 'DLC') order by publishedDate DESC")
+    @Query("select type from giveaways where type != 'Other' order by publishedDate DESC")
     fun getTypes(): Flow<List<String>>
 
     @Query("SELECT * FROM giveaways")
@@ -47,7 +47,7 @@ interface GiveawaysDao {
     suspend fun deleteAllGiveaways()
 
 
-    @Query("SELECT * FROM giveaways WHERE isClaimed =:isClaimed and type not in ('Other', 'DLC') order by publishedDate DESC")
+    @Query("SELECT * FROM giveaways WHERE isClaimed =:isClaimed and type != 'Other' order by publishedDate DESC")
     fun getGiveawaysByClaimed(isClaimed: Boolean): Flow<List<Giveaway>>
 
     @Query("DELETE FROM giveaways WHERE isClaimed =:isClaimed")

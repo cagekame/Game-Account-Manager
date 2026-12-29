@@ -140,6 +140,14 @@ class StoreParsersTest {
     }
 
     @Test
+    fun `an offer is named after the store its link leads to`() {
+        assertEquals("Ubisoft", offerStoreName("https://store.ubisoft.com/it/home"))
+        assertEquals("Epic Games Store", offerStoreName("https://store.epicgames.com/p/x"))
+        assertEquals(null, offerStoreName("https://notubisoft.com/"))
+        assertEquals(null, offerStoreName("https://someone.itch.io/game"))
+    }
+
+    @Test
     fun steamGames_keepsGamesOnly() {
         val games = StoreParsers.steamGames(
             """{"response":{"store_items":[

@@ -30,7 +30,8 @@
     <string name="buy_me_a_coffee">Buy me a Coffee</string>
     <string name="notifications_enabled">Notifications enabled</string>
     <string name="notifications_disabled">Notifications disabled</string>
-    <string name="check_out_giveaway">Check out this giveaway worth %1$s</string>
+    <string name="free_on_store">Free on %1$s</string>
+    <string name="check_out_giveaway">Worth %1$s</string>
     <string name="language">Language</string>
     <string name="select_language">Select Language</string>
     <string name="language_description">Choose your preferred language for the application to see content in your language. If any game content does not have support for your language, it will default to English (en).</string>
@@ -314,12 +315,8 @@
     <string name="price_drop_notifications">Price drop notifications</string>
     <string name="price_drop_notifications_desc">Get alerted when a favourite drops in price</string>
     <string name="content_types">Content types</string>
-    <string name="content_types_desc">Which kinds of giveaway to notify about</string>
+    <string name="content_types_desc">Which kinds of giveaway to notify about. If you choose DLC, it is also listed under Free</string>
     <string name="stores_desc">Which stores to notify about</string>
-    <string name="minimum_worth">Minimum worth</string>
-    <string name="minimum_worth_desc">Giveaways with no listed value always come through</string>
-    <string name="any_worth">Any</string>
-    <string name="worth_amount">$%1$d</string>
     <string name="quiet_hours">Quiet hours</string>
     <string name="quiet_hours_desc">Hold notifications overnight and deliver them afterwards</string>
     <string name="quiet_hours_start">Start</string>
@@ -334,8 +331,6 @@
     <string name="clear_selection">Clear</string>
     <string name="channel_group_giveaways">Giveaways</string>
     <string name="channel_free_games">Free Games</string>
-    <string name="channel_free_dlc">Free DLC &amp; Loot</string>
-    <string name="channel_other_giveaways">Other Giveaways</string>
     <string name="test_notification_title">Game Account Manager notifications are working</string>
     <string name="test_notification_message">This is what a giveaway alert will look like.</string>
     <string name="new_giveaways_summary">%1$d new giveaways</string>

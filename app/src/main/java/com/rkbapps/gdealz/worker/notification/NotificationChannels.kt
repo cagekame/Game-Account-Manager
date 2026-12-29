@@ -9,9 +9,7 @@ import androidx.core.app.NotificationManagerCompat
 import com.rkbapps.gdealz.R
 
 /**
- * Giveaway notification channels, split by content type so the system notification settings offer
- * the same granularity the in-app filters do - a user can mute DLC from Android's own UI while
- * leaving free games audible.
+ * The channel free games are announced on.
  *
  * The in-app filters decide whether a notification is posted at all; the channel is the user's
  * system-level override on top of that.
@@ -21,20 +19,15 @@ object NotificationChannels {
     const val GROUP_ID = "giveaways"
 
     const val GAME_CHANNEL_ID = "giveaway_game_channel_id"
-    const val DLC_CHANNEL_ID = "giveaway_dlc_channel_id"
-    const val OTHER_CHANNEL_ID = "giveaway_other_channel_id"
+
+    /** Earlier versions also announced DLC and other content. */
+    private val RETIRED_CHANNEL_IDS = listOf("giveaway_dlc_channel_id", "giveaway_other_channel_id")
 
     /** The single channel used before notifications were split by type. */
     const val LEGACY_CHANNEL_ID = "giveaway_channel_id"
 
-    fun channelIdFor(type: String): String = when (type.lowercase()) {
-        "game" -> GAME_CHANNEL_ID
-        "dlc", "loot", "early access" -> DLC_CHANNEL_ID
-        else -> OTHER_CHANNEL_ID
-    }
-
     /**
-     * Creates the channels up front, so they are visible in system settings before the first
+     * Creates the channel up front, so it is visible in system settings before the first
      * notification fires. Creating an existing channel is a no-op, so this is safe on every launch.
      */
     fun createGiveawayChannels(context: Context) {
@@ -45,16 +38,14 @@ object NotificationChannels {
             NotificationChannelGroup(GROUP_ID, context.getString(R.string.channel_group_giveaways))
         )
 
-        listOf(
-            GAME_CHANNEL_ID to R.string.channel_free_games,
-            DLC_CHANNEL_ID to R.string.channel_free_dlc,
-            OTHER_CHANNEL_ID to R.string.channel_other_giveaways,
-        ).forEach { (id, nameRes) ->
-            manager.createNotificationChannel(
-                NotificationChannel(id, context.getString(nameRes), NotificationManager.IMPORTANCE_HIGH)
-                    .apply { group = GROUP_ID }
-            )
-        }
+        manager.createNotificationChannel(
+            NotificationChannel(
+                GAME_CHANNEL_ID,
+                context.getString(R.string.channel_free_games),
+                NotificationManager.IMPORTANCE_HIGH
+            ).apply { group = GROUP_ID }
+        )
+        RETIRED_CHANNEL_IDS.forEach(manager::deleteNotificationChannel)
     }
 
     /**

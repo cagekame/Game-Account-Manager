@@ -68,7 +68,7 @@ enum class ConnectedStore(
 
     fun owns(url: String): Boolean {
         val parsed = url.toHttpUrlOrNull() ?: return false
-        return parsed.isHttps && domains.any { parsed.host == it || parsed.host.endsWith(".$it") }
+        return parsed.isHttps && domains.any { parsed.host.isWithin(it) }
     }
 
     companion object {
@@ -78,6 +78,26 @@ enum class ConnectedStore(
         fun ofUrl(url: String): ConnectedStore? = entries.firstOrNull { it.owns(url) }
     }
 }
+
+/**
+ * Ubisoft gives a game away only now and then, so its offers are announced without a sign-in and
+ * claimed in the user's own browser.
+ */
+object Ubisoft {
+    const val NAME = "Ubisoft"
+    private val DOMAINS = listOf("ubisoft.com", "ubi.com", "ubisoftconnect.com")
+
+    fun owns(url: String): Boolean {
+        val parsed = url.toHttpUrlOrNull() ?: return false
+        return parsed.isHttps && DOMAINS.any { parsed.host.isWithin(it) }
+    }
+}
+
+private fun String.isWithin(domain: String): Boolean = this == domain || endsWith(".$domain")
+
+/** The name of the store a link leads to, or null when it is not one the app shows. */
+fun offerStoreName(url: String): String? =
+    ConnectedStore.ofUrl(url)?.displayName ?: Ubisoft.NAME.takeIf { Ubisoft.owns(url) }
 
 object LunaHosts {
     const val HOST = "luna.amazon.com"

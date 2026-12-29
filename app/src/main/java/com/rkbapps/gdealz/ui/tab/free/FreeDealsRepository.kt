@@ -34,7 +34,9 @@ class FreeDealsRepository @Inject constructor(
             emptyList()
         }
         if (data.isNotEmpty()) {
+            // What is saved is shown at once and brought up to date behind it.
             _giveawaysState.value = UiState(data = data)
+            feed.fetch()?.let { saveToDatabase(it) }
             return
         }
         val fetched = feed.fetch()

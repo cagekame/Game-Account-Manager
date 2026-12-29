@@ -32,6 +32,7 @@ class PreferenceManager @Inject constructor(
         val IS_DYNAMIC_THEME = booleanPreferencesKey("is_dynamic_theme")
         val FAV_STORE_IDS = stringPreferencesKey("fav_store_ids")
         val RECENT_SEARCHES = stringPreferencesKey("recent_searches")
+        val HOME_STORES = stringPreferencesKey("home_stores")
         val IS_CLASSIC_UI = booleanPreferencesKey("is_classic_ui")
         val ACCENT_COLOR = stringPreferencesKey("accent_color")
 
@@ -46,7 +47,6 @@ class PreferenceManager @Inject constructor(
         val IS_GIVEAWAY_NOTIFICATION_ENABLED = booleanPreferencesKey("is_giveaway_notification_enabled")
         val NOTIFICATION_PLATFORMS = stringPreferencesKey("notification_platforms")
         val NOTIFICATION_TYPES = stringPreferencesKey("notification_types")
-        val NOTIFICATION_MIN_WORTH = intPreferencesKey("notification_min_worth")
         val IS_QUIET_HOURS_ENABLED = booleanPreferencesKey("is_quiet_hours_enabled")
         val QUIET_HOURS_START = intPreferencesKey("quiet_hours_start")
         val QUIET_HOURS_END = intPreferencesKey("quiet_hours_end")
