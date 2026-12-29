@@ -23,5 +23,5 @@ dependencyResolutionManagement {
     }
 }
 
-rootProject.name = "G Dealz"
+rootProject.name = "Game Account Manager"
 include(":app")

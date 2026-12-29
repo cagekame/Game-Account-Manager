@@ -70,7 +70,7 @@ class GiveawayClaimer @Inject constructor(
         when (outcome) {
             ClaimOutcome.CLAIMED, ClaimOutcome.ALREADY_OWNED -> {
                 dao.updateGiveaway(giveaway.copy(isClaimed = true))
-                library.refresh(store)
+                library.refreshAfterClaim(store)
             }
             ClaimOutcome.SIGN_IN_NEEDED -> connections.markSignedOut(store)
             ClaimOutcome.NEEDS_USER -> Unit
@@ -108,11 +108,22 @@ class GiveawayClaimer @Inject constructor(
 
     /** The offer's page: inside the app when the user is signed in there, otherwise outside it. */
     suspend fun claimPageIntent(context: Context, giveaway: Giveaway): Intent {
+        val connected = connections.current()
         val store = giveaway.sourceStore
-        return if (store != null && store in connections.current()) {
-            StoreWebActivity.claimIntent(context, store, withOrderLink(giveaway))
-        } else {
-            Intent(Intent.ACTION_VIEW, giveaway.openGiveawayUrl.toUri())
+        if (store != null && store in connected) {
+            return StoreWebActivity.claimIntent(context, store, withOrderLink(giveaway))
         }
+        // GamerPower's links lead to the store through its own site. Followed here, so the page
+        // opens where the user is signed in and not in the browser, where they are not.
+        if (store == null && connected.any { giveaway.platforms.contains(it.displayName, ignoreCase = true) }) {
+            val page = stores.finalAddress(giveaway.openGiveawayUrl)
+            val owner = page?.let(ConnectedStore::ofUrl)
+            if (page != null && owner != null && owner in connected) {
+                return StoreWebActivity.claimIntent(
+                    context, owner, giveaway.copy(openGiveaway = page, openGiveawayUrl = page)
+                )
+            }
+        }
+        return Intent(Intent.ACTION_VIEW, giveaway.openGiveawayUrl.toUri())
     }
 }

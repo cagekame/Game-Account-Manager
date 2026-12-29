@@ -8,6 +8,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -18,6 +19,7 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -42,6 +44,7 @@ class StoreLibrary @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val locks = ConnectedStore.entries.associateWith { Mutex() }
     private val timesLock = Mutex()
+    private val lastChecks = ConcurrentHashMap<ConnectedStore, Long>()
 
     private val _running = MutableStateFlow<Map<ConnectedStore, LibraryState>>(emptyMap())
 
@@ -74,29 +77,52 @@ class StoreLibrary @Inject constructor(
         scope.launch { connections.current().forEach { launch { read(it) } } }
     }
 
-    /** What the app does on its own when opened. */
+    /**
+     * What the app does on its own whenever it is shown: a game may have been added elsewhere in the
+     * meantime. A few minutes apart at most, so switching between apps does not bother the stores.
+     */
     fun refreshOld() {
         scope.launch {
             val times = readTimes().first()
             connections.current().filter { it.hasLibrary }.forEach { store ->
-                val age = System.currentTimeMillis() - (times[store] ?: 0)
-                if (age !in 0..MAX_AGE_MILLIS) launch { read(store) }
+                val now = System.currentTimeMillis()
+                val isOld = now - (times[store] ?: 0) !in 0..MAX_AGE_MILLIS
+                val isChecked = now - (lastChecks[store] ?: 0) in 0..CHECK_INTERVAL_MILLIS
+                if (!isChecked) launch { read(store, onlyNew = !isOld) }
             }
         }
     }
 
+    /** Twice, because a store can take a moment to list what was just added. */
+    fun refreshAfterClaim(store: ConnectedStore) {
+        scope.launch {
+            read(store, onlyNew = true)
+            delay(RECHECK_MILLIS)
+            read(store, onlyNew = true)
+        }
+    }
+
     /** False when the store could not be read; the list it had is kept. */
-    suspend fun read(store: ConnectedStore): Boolean {
+    private suspend fun read(store: ConnectedStore, onlyNew: Boolean = false): Boolean {
         if (!store.hasLibrary) return false
         return locks.getValue(store).withLock {
             if (store !in connections.current()) return@withLock false
+            lastChecks[store] = System.currentTimeMillis()
             _running.update { it + (store to LibraryState.READING) }
             try {
-                val games = client.ownedGames(store)
+                // Only Epic's list is long enough, one order at a time, to be worth a shortcut.
+                val known = if (onlyNew && store == ConnectedStore.EPIC && store in readTimes().first()) {
+                    dao.getIds(store.name).toSet()
+                } else emptySet()
+                val games = if (known.isEmpty()) client.ownedGames(store) else client.newEpicGames(known)
                 // The user may have disconnected it in the meantime.
                 if (store in connections.current()) {
-                    dao.replaceStore(store.name, games)
-                    saveTime(store, System.currentTimeMillis())
+                    if (known.isEmpty()) {
+                        dao.replaceStore(store.name, games)
+                        saveTime(store, System.currentTimeMillis())
+                    } else {
+                        dao.insertAll(games)
+                    }
                 }
                 _running.update { it - store }
                 _failures.update { it - store }
@@ -113,11 +139,6 @@ class StoreLibrary @Inject constructor(
                 false
             }
         }
-    }
-
-    suspend fun owns(store: ConnectedStore, title: String): Boolean {
-        val key = StoreParsers.matchKey(title)
-        return key.isNotEmpty() && games.first().any { it.store == store.name && it.matchKey == key }
     }
 
     /** Call after the store was disconnected, so a read that is still running cannot bring it back. */
@@ -146,5 +167,7 @@ class StoreLibrary @Inject constructor(
 
     private companion object {
         val MAX_AGE_MILLIS = TimeUnit.HOURS.toMillis(12)
+        val CHECK_INTERVAL_MILLIS = TimeUnit.MINUTES.toMillis(3)
+        const val RECHECK_MILLIS = 20_000L
     }
 }

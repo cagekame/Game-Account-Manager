@@ -15,12 +15,10 @@ import javax.inject.Inject
 @HiltViewModel
 class MainViewModel @Inject constructor(
     private val preferenceManager: PreferenceManager,
-    library: StoreLibrary,
+    private val library: StoreLibrary,
 ): ViewModel() {
 
-    init {
-        library.refreshOld()
-    }
+    fun onAppShown() = library.refreshOld()
 
     val isSystemTheme = preferenceManager.getBooleanPreference(PreferenceManager.IS_USE_SYSTEM_THEME, true)
         .stateIn(

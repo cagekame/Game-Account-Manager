@@ -4,6 +4,8 @@ import com.google.gson.Gson
 import com.rkbapps.gdealz.db.entity.OwnedGame
 import com.rkbapps.gdealz.models.Giveaway
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withTimeoutOrNull
+import java.io.IOException
 import okhttp3.HttpUrl.Companion.toHttpUrl
 import java.util.Locale
 import javax.inject.Inject
@@ -44,6 +46,15 @@ class StoreClient @Inject constructor(private val http: StoreHttp, private val g
         ConnectedStore.EPIC -> epicOffers()
     }
 
+    /** Where a link ends up, or null when it cannot be followed. */
+    suspend fun finalAddress(url: String): String? = withTimeoutOrNull(8_000) {
+        try {
+            http.get(url).url.toString()
+        } catch (_: IOException) {
+            null
+        }
+    }
+
     /** Everything the user owns there. Throws rather than return part of a library. */
     suspend fun ownedGames(store: ConnectedStore): List<OwnedGame> = when (store) {
         ConnectedStore.STEAM -> steamLibrary()
@@ -53,6 +64,12 @@ class StoreClient @Inject constructor(private val http: StoreHttp, private val g
         }
         ConnectedStore.EPIC -> allPages("") { token -> StoreParsers.epicOrders(epicOrdersPage(token)) }
         ConnectedStore.LUNA -> emptyList()
+    }
+
+    /** Epic lists the latest orders first, so what is new ends at the first game already known. */
+    suspend fun newEpicGames(knownIds: Set<String>): List<OwnedGame> = allPages("") { token ->
+        val page = StoreParsers.epicOrders(epicOrdersPage(token))
+        if (page.games.any { it.gameId in knownIds }) page.copy(next = null) else page
     }
 
     private suspend fun allPages(first: String, read: suspend (String) -> LibraryPage): List<OwnedGame> {

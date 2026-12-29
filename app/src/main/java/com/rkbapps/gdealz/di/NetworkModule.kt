@@ -45,7 +45,7 @@ NetworkModule {
                 var request = chain.request()
                 val hasNetwork = context.hasNetwork() == true
                 val requestBuilder = request.newBuilder()
-                    .header("User-Agent", "GDealz/1.0 (${BuildConfig.APPLICATION_ID})")
+                    .header("User-Agent", "GameAccountManager/1.0 (${BuildConfig.APPLICATION_ID})")
                 request = if (hasNetwork)
                     requestBuilder.header("Cache-Control", "public, max-age=" + 5).build()
                 else

@@ -14,6 +14,9 @@ interface OwnedGamesDao {
     @Query("SELECT * FROM owned_games ORDER BY title COLLATE NOCASE")
     fun getAll(): Flow<List<OwnedGame>>
 
+    @Query("SELECT gameId FROM owned_games WHERE store = :store")
+    suspend fun getIds(store: String): List<String>
+
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun insertAll(games: List<OwnedGame>)
 

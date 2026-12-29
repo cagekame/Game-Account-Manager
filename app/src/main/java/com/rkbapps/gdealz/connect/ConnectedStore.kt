@@ -3,6 +3,7 @@ package com.rkbapps.gdealz.connect
 import androidx.annotation.StringRes
 import com.rkbapps.gdealz.R
 import com.rkbapps.gdealz.models.Giveaway
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 
 /**
@@ -54,12 +55,26 @@ enum class ConnectedStore(
         description = R.string.store_opens_page,
     );
 
+    /**
+     * [url] by way of the store's sign-in, for when the store refuses it. Epic's shop keeps a session
+     * of its own, renewed there. Epic then asks which account to use, so it is not the way to go first.
+     */
+    fun signedInUrl(url: String): String = if (this != EPIC) url else
+        "https://www.epicgames.com/id/login".toHttpUrl().newBuilder()
+            .addQueryParameter("noHostRedirect", "true")
+            .addQueryParameter("redirectUrl", url)
+            .addQueryParameter("client_id", EPIC_WEB_CLIENT_ID)
+            .build().toString()
+
     fun owns(url: String): Boolean {
         val parsed = url.toHttpUrlOrNull() ?: return false
         return parsed.isHttps && domains.any { parsed.host == it || parsed.host.endsWith(".$it") }
     }
 
     companion object {
+        /** Public id of Epic's own website, the same in every browser. */
+        private const val EPIC_WEB_CLIENT_ID = "875a3b57d3a640a6b7f9b4e883463ab4"
+
         fun ofUrl(url: String): ConnectedStore? = entries.firstOrNull { it.owns(url) }
     }
 }

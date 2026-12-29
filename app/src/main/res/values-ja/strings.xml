@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_name">G Dealz</string>
+    <string name="app_name">Game Account Manager</string>
     <string name="search_country">国を検索</string>
     <string name="confirm">確認</string>
     <string name="delete_confirm_title">削除しますか？</string>
@@ -56,7 +56,7 @@
     <string name="nsfw_content_desc">オンにすると、成人向けまたは機密性の高いコンテンツを表示します。</string>
     <string name="privacy_policy">プライバシーポリシー</string>
     <string name="privacy_policy_desc">プライバシーポリシーを読む</string>
-    <string name="disclaimer">ゲームおよび価格情報は GamePower、および Steam から取得しています。G Dealz は、この情報の正確性、可用性、または完全性を保証しません。</string>
+    <string name="disclaimer">ゲームおよび価格情報は GamePower、および Steam から取得しています。Game Account Manager は、この情報の正確性、可用性、または完全性を保証しません。</string>
     <string name="country">国</string>
     <string name="country_desc">国を変更して、現地の通貨でセール情報を表示します。現地の通貨でのセールデータが利用できない場合は、デフォルトで米ドル ($) になります。</string>
     <string name="choose_country">国を選択</string>
@@ -329,7 +329,7 @@
     <string name="channel_free_games">無料ゲーム</string>
     <string name="channel_free_dlc">無料 DLC とアイテム</string>
     <string name="channel_other_giveaways">その他の配布</string>
-    <string name="test_notification_title">GDealz の通知は正常に動作しています</string>
+    <string name="test_notification_title">Game Account Manager の通知は正常に動作しています</string>
     <string name="test_notification_message">配布の通知はこのように表示されます。</string>
     <string name="new_giveaways_summary">新しい配布が %1$d 件</string>
     <string name="new_free_games">新しい無料ゲーム</string>

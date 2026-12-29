@@ -8,6 +8,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assert.assertNotEquals
+import okhttp3.HttpUrl.Companion.toHttpUrl
 import org.junit.Test
 
 class StoreParsersTest {
@@ -182,5 +183,17 @@ class StoreParsersTest {
         val addOn = epic().replace("\"productSlug\"", "\"offerType\":\"ADD_ON\",\"productSlug\"")
         assertEquals("DLC", StoreParsers.epicPromotions(addOn, now).single().type)
         assertEquals("Game", StoreParsers.epicPromotions(epic(), now).single().type)
+    }
+
+    @Test
+    fun signedInUrl_carriesTheWholeEpicOrder() {
+        val order = StoreParsers.epicPromotions(
+            epic().replace("\"productSlug\"", "\"namespace\":\"ns1\",\"id\":\"of1\",\"productSlug\""), now
+        ).single().openGiveaway
+        assertTrue(order.contains("offers=1-ns1-of1"))
+        val url = ConnectedStore.EPIC.signedInUrl(order)
+        assertTrue(ConnectedStore.EPIC.owns(url))
+        assertEquals(order, url.toHttpUrl().queryParameter("redirectUrl"))
+        assertEquals("https://www.gog.com/x", ConnectedStore.GOG.signedInUrl("https://www.gog.com/x"))
     }
 }

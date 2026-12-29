@@ -25,14 +25,13 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import androidx.lifecycle.lifecycleScope
 import com.rkbapps.gdealz.R
-import com.rkbapps.gdealz.db.dao.GiveawaysDao
+import com.rkbapps.gdealz.activity.MainActivity
 import com.rkbapps.gdealz.models.Giveaway
 import com.rkbapps.gdealz.worker.notification.NotificationWorker
 import com.rkbapps.gdealz.worker.notification.NotificationWorkerRepository
 import dagger.hilt.android.AndroidEntryPoint
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 
 /**
@@ -46,7 +45,6 @@ class StoreWebActivity : ComponentActivity() {
 
     @Inject lateinit var connections: StoreConnections
     @Inject lateinit var client: StoreClient
-    @Inject lateinit var dao: GiveawaysDao
     @Inject lateinit var library: StoreLibrary
 
     private lateinit var webView: WebView
@@ -55,6 +53,7 @@ class StoreWebActivity : ComponentActivity() {
     private lateinit var store: ConnectedStore
     private var giveawayId = 0
     private var isCheckingLogin = false
+    private var hasRenewedSession = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -133,9 +132,15 @@ class StoreWebActivity : ComponentActivity() {
         override fun onReceivedHttpError(
             view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse
         ) {
-            // Epic does not document its order page. If it is refused, the game's own page still works.
+            // Epic refuses an order without a session in its shop, so that is renewed first. Its order
+            // page is not documented either: refused again, the game's own page still works.
             val gamePage = intent.getStringExtra(EXTRA_FALLBACK_URL) ?: return
-            if (request.isForMainFrame && errorResponse.statusCode in listOf(400, 404) && store.owns(gamePage)) {
+            if (!request.isForMainFrame || errorResponse.statusCode !in listOf(400, 404)) return
+            val order = intent.getStringExtra(EXTRA_URL)
+            if (order != null && !hasRenewedSession) {
+                hasRenewedSession = true
+                view.loadUrl(store.signedInUrl(order))
+            } else if (store.owns(gamePage)) {
                 intent.removeExtra(EXTRA_FALLBACK_URL)
                 view.loadUrl(gamePage)
             }
@@ -193,28 +198,25 @@ class StoreWebActivity : ComponentActivity() {
         }
     }
 
-    /** Whether the claim worked is for the store to say, never for the user to declare. */
     private fun finishClaim() {
-        doneButton.isEnabled = false
+        toast(getString(R.string.claim_checking, store.displayName))
+        // Opened from a notification there is no app screen underneath to go back to.
+        if (isTaskRoot) startActivity(Intent(this, MainActivity::class.java))
+        finish()
+    }
+
+    /**
+     * Whether the claim worked is for the store to say, never for the user to declare. Runs after
+     * the page is closed, however it was closed: a long library takes a while to read, and the game
+     * leaves the list by itself once it is in there.
+     */
+    private fun checkClaimLater() {
         CookieManager.getInstance().flush()
-        if (!store.hasLibrary) {
+        if (store.hasLibrary) {
+            library.refreshAfterClaim(store)
+        } else {
             // Luna says which offers were claimed whenever they are read again.
             NotificationWorker.primeSeenGiveaways(applicationContext)
-            finish()
-            return
-        }
-        lifecycleScope.launch {
-            val giveaway = dao.getGiveawayById(giveawayId)
-            val isOwned = giveaway != null && withTimeoutOrNull(CHECK_MILLIS) {
-                library.read(store) && library.owns(store, giveaway.title)
-            } == true
-            if (giveaway != null && isOwned) {
-                dao.updateGiveaway(giveaway.copy(isClaimed = true))
-                toast(getString(R.string.claim_found_in_library, giveaway.title, store.displayName))
-            } else {
-                toast(getString(R.string.claim_not_in_library, store.displayName))
-            }
-            finish()
         }
     }
 
@@ -226,7 +228,10 @@ class StoreWebActivity : ComponentActivity() {
     }
 
     override fun onDestroy() {
-        if (::webView.isInitialized) webView.destroy()
+        if (::webView.isInitialized) {
+            if (isFinishing && giveawayId != 0) checkClaimLater()
+            webView.destroy()
+        }
         super.onDestroy()
     }
 
@@ -234,7 +239,6 @@ class StoreWebActivity : ComponentActivity() {
         private const val EXTRA_STORE = "store"
         private const val EXTRA_URL = "url"
         private const val EXTRA_FALLBACK_URL = "fallback_url"
-        private const val CHECK_MILLIS = 15_000L
         private const val EXTRA_GIVEAWAY_ID = "giveaway_id"
 
         fun loginIntent(context: Context, store: ConnectedStore): Intent =

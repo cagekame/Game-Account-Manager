@@ -57,7 +57,7 @@ fun SplashScreen(
                 contentDescription = "App Icon",
                 modifier = Modifier.size(100.dp)
             )
-            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium)
+            Text(stringResource(R.string.app_name), style = MaterialTheme.typography.headlineMedium, textAlign = androidx.compose.ui.text.style.TextAlign.Center)
             Text("v${viewModel.version}")
             Spacer(Modifier.weight(1f))
             Box (modifier = Modifier.fillMaxWidth(), contentAlignment = Alignment.Center){
