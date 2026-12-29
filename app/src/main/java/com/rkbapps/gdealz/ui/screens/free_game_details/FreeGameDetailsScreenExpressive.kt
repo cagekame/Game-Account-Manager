@@ -2,9 +2,7 @@ package com.rkbapps.gdealz.ui.screens.free_game_details
 
 import android.annotation.SuppressLint
 import android.content.Intent
-import android.widget.Toast
 import androidx.compose.animation.animateContentSize
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -27,7 +25,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
-import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Share
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -55,8 +52,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLocale
-import androidx.compose.ui.platform.LocalUriHandler
-import com.rkbapps.gdealz.util.safeOpenUri
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.SpanStyle
@@ -71,13 +66,13 @@ import androidx.navigation.NavHostController
 import com.rkbapps.gdealz.R
 import com.rkbapps.gdealz.models.Giveaway
 import com.rkbapps.gdealz.ui.composables.ErrorScreen
-import com.rkbapps.gdealz.ui.screens.steam_details.is_there_any_deal.HeroButton
-import com.rkbapps.gdealz.ui.screens.steam_details.is_there_any_deal.HeroStatusBarIcons
-import com.rkbapps.gdealz.ui.screens.steam_details.is_there_any_deal.HeroStatusBarScrim
-import com.rkbapps.gdealz.ui.screens.steam_details.is_there_any_deal.heroTopBarColors
-import com.rkbapps.gdealz.ui.screens.steam_details.is_there_any_deal.heroTopBarHeightPx
-import com.rkbapps.gdealz.ui.tab.deals.composables.DealPoster
-import com.rkbapps.gdealz.ui.tab.deals.composables.DiscountBadge
+import com.rkbapps.gdealz.ui.composables.HeroButton
+import com.rkbapps.gdealz.ui.composables.HeroStatusBarIcons
+import com.rkbapps.gdealz.ui.composables.HeroStatusBarScrim
+import com.rkbapps.gdealz.ui.composables.heroTopBarColors
+import com.rkbapps.gdealz.ui.composables.heroTopBarHeightPx
+import com.rkbapps.gdealz.ui.composables.DealPoster
+import com.rkbapps.gdealz.ui.composables.DiscountBadge
 import com.rkbapps.gdealz.ui.tab.free.parseApiDate
 import com.rkbapps.gdealz.ui.tab.free.rememberNow
 import com.rkbapps.gdealz.ui.tab.free.storeName
@@ -123,7 +118,6 @@ fun FreeGameDetailsScreenExpressive(
     }
 
     val context = LocalContext.current
-    val uriHandler = LocalUriHandler.current
     val now = rememberNow()
     val end = remember(giveaway.endDate) { parseApiDate(giveaway.endDate) }
     val published = remember(giveaway.publishedDate) { parseApiDate(giveaway.publishedDate) }
@@ -207,26 +201,15 @@ fun FreeGameDetailsScreenExpressive(
                     published = published?.let(dateFormat::format) ?: notAvailable,
                     ends = end?.let(dateFormat::format) ?: notAvailable,
                 )
-                HowToClaim(
-                    steps = remember(giveaway.instructions) { giveaway.claimSteps() },
-                    claimed = giveaway.isClaimed
-                )
+                val steps = remember(giveaway.instructions) { giveaway.claimSteps() }
+                if (steps.isNotEmpty()) HowToClaim(steps)
                 About(giveaway.description)
             }
             ClaimActions(
                 store = giveaway.storeName(),
                 claimed = giveaway.isClaimed,
                 hasEnded = hasEnded,
-                onClaim = {
-                    try {
-                        uriHandler.safeOpenUri(giveaway.openGiveawayUrl, context)
-                    } catch (e: Exception) {
-                        e.printStackTrace()
-                        Toast.makeText(context, R.string.unable_to_open_website, Toast.LENGTH_SHORT)
-                            .show()
-                    }
-                },
-                onToggleClaimed = { viewModel.setClaimed(giveaway, !giveaway.isClaimed) },
+                onClaim = { viewModel.claim(context, giveaway) },
             )
         }
     }
@@ -414,12 +397,9 @@ private fun Fact(label: String, value: String, shape: RoundedCornerShape, modifi
 }
 
 @Composable
-private fun HowToClaim(steps: List<String>, claimed: Boolean) {
-    val finalTitle = stringResource(R.string.claim_step_mark_title)
-    val finalBody = stringResource(R.string.claim_step_mark_body)
+private fun HowToClaim(steps: List<String>) {
     val extended = MaterialTheme.extendedColors
     val colors = MaterialTheme.colorScheme
-    val count = steps.size + 1
 
     Column(modifier = Modifier.padding(horizontal = PageSidePadding)) {
         Text(
@@ -431,25 +411,16 @@ private fun HowToClaim(steps: List<String>, claimed: Boolean) {
             ClaimStep(
                 number = index + 1,
                 title = step,
-                body = null,
                 chip = if (index == 0) extended.giftFill else colors.surfaceContainerHigh,
                 onChip = if (index == 0) extended.onGiftFill else colors.onSurface,
-                hasNext = true,
+                hasNext = index < steps.lastIndex,
             )
         }
-        ClaimStep(
-            number = count,
-            title = finalTitle,
-            body = finalBody,
-            chip = if (claimed) extended.dealFill else colors.surfaceContainerHigh,
-            onChip = if (claimed) extended.onDealFill else colors.onSurface,
-            hasNext = false,
-        )
     }
 }
 
 @Composable
-private fun ClaimStep(number: Int, title: String, body: String?, chip: Color, onChip: Color, hasNext: Boolean) {
+private fun ClaimStep(number: Int, title: String, chip: Color, onChip: Color, hasNext: Boolean) {
     Row(
         modifier = Modifier.height(IntrinsicSize.Min),
         horizontalArrangement = Arrangement.spacedBy(14.dp)
@@ -483,13 +454,6 @@ private fun ClaimStep(number: Int, title: String, body: String?, chip: Color, on
             verticalArrangement = Arrangement.spacedBy(3.dp)
         ) {
             Text(text = title, style = MaterialTheme.typography.titleMedium)
-            if (body != null) {
-                Text(
-                    text = body,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
         }
     }
 }
@@ -531,14 +495,9 @@ private fun ClaimActions(
     claimed: Boolean,
     hasEnded: Boolean,
     onClaim: () -> Unit,
-    onToggleClaimed: () -> Unit,
 ) {
     val extended = MaterialTheme.extendedColors
     val colors = MaterialTheme.colorScheme
-    val corner by animateDpAsState(
-        targetValue = if (claimed) 16.dp else 26.dp,
-        animationSpec = MaterialTheme.motionScheme.fastSpatialSpec()
-    )
 
     Surface(
         shape = RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp),
@@ -558,7 +517,7 @@ private fun ClaimActions(
         ) {
             Button(
                 onClick = onClaim,
-                enabled = !hasEnded,
+                enabled = !hasEnded && !claimed,
                 shapes = ButtonDefaults.shapes(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = extended.giftFill,
@@ -569,7 +528,8 @@ private fun ClaimActions(
                     .heightIn(min = 56.dp)
             ) {
                 Text(
-                    text = if (store.isNotEmpty()) stringResource(R.string.claim_on, store)
+                    text = if (claimed) stringResource(R.string.in_library)
+                    else if (store.isNotEmpty()) stringResource(R.string.claim_on, store)
                     else stringResource(R.string.claim),
                     style = MaterialTheme.typography.titleMediumEmphasized,
                     maxLines = 1,
@@ -582,24 +542,6 @@ private fun ClaimActions(
                     modifier = Modifier
                         .padding(start = 8.dp)
                         .size(18.dp)
-                )
-            }
-            Button(
-                onClick = onToggleClaimed,
-                shape = RoundedCornerShape(corner),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = if (claimed) extended.dealContainer else colors.surfaceContainerHighest,
-                    contentColor = if (claimed) extended.onDealContainer else colors.onSurface
-                ),
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 52.dp)
-            ) {
-                Icon(Icons.Rounded.Check, contentDescription = null, modifier = Modifier.size(20.dp))
-                Text(
-                    text = stringResource(if (claimed) R.string.claimed_tap_to_undo else R.string.mark_claimed),
-                    style = MaterialTheme.typography.titleSmallEmphasized,
-                    modifier = Modifier.padding(start = 8.dp)
                 )
             }
         }

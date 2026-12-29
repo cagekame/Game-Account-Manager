@@ -25,23 +25,16 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.outlined.Info
-import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Code
-import androidx.compose.material.icons.rounded.Coffee
 import androidx.compose.material.icons.rounded.DarkMode
-import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Language
-import androidx.compose.material.icons.rounded.Mail
+import androidx.compose.material.icons.rounded.Link
 import androidx.compose.material.icons.rounded.Palette
-import androidx.compose.material.icons.rounded.Place
-import androidx.compose.material.icons.rounded.PrivacyTip
 import androidx.compose.material.icons.rounded.Schedule
-import androidx.compose.material.icons.rounded.Star
 import androidx.compose.material.icons.rounded.Tune
-import androidx.compose.material.icons.rounded.VisibilityOff
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
@@ -80,7 +73,6 @@ import com.rkbapps.gdealz.BuildConfig
 import com.rkbapps.gdealz.R
 import com.rkbapps.gdealz.navigation.Routes
 import com.rkbapps.gdealz.ui.composables.AccentColorPicker
-import com.rkbapps.gdealz.ui.composables.ChooseCountryDialogExpressive
 import com.rkbapps.gdealz.ui.composables.isAccentPickerVisible
 import com.rkbapps.gdealz.ui.composables.LanguageSelectionDialogExpressive
 import com.rkbapps.gdealz.ui.tab.settings.notification.NotificationSettingsViewModel
@@ -89,7 +81,6 @@ import com.rkbapps.gdealz.ui.theme.AccentColor
 import com.rkbapps.gdealz.ui.theme.GroupedListShapes
 import com.rkbapps.gdealz.ui.theme.extendedColors
 import com.rkbapps.gdealz.util.AppLocaleManager
-import com.rkbapps.gdealz.util.Country
 
 private enum class ThemeOption(val label: Int) {
     System(R.string.theme_system),
@@ -126,30 +117,14 @@ fun SettingsScreenExpressive(
 
     val isSystemTheme by viewModel.isSystemTheme.collectAsStateWithLifecycle()
     val isDarkTheme by viewModel.isDarkTheme.collectAsStateWithLifecycle()
-    val selectedCountry by viewModel.selectedCountry.collectAsStateWithLifecycle()
-    val isNsfw by viewModel.isNsfw.collectAsStateWithLifecycle()
     val isDynamicColor by viewModel.isDynamicTheme.collectAsStateWithLifecycle()
     val isClassicUi by viewModel.isClassicUi.collectAsStateWithLifecycle()
     val accentColor by viewModel.accentColor.collectAsStateWithLifecycle()
     val notificationPrefs by notificationViewModel.preferences.collectAsStateWithLifecycle()
 
-    val country = remember(selectedCountry) {
-        Country.entries.find { it.key == selectedCountry } ?: Country.US
-    }
     val languageCode = AppLocaleManager.getLanguageCode(context)
 
-    var showCountryDialog by remember { mutableStateOf(false) }
     var showLanguageDialog by remember { mutableStateOf(false) }
-
-    if (showCountryDialog) {
-        ChooseCountryDialogExpressive(
-            selectedCountry = country,
-            onDismiss = { showCountryDialog = false }
-        ) {
-            viewModel.updateCountry(it.key)
-            showCountryDialog = false
-        }
-    }
 
     if (showLanguageDialog) {
         LanguageSelectionDialogExpressive(
@@ -162,6 +137,15 @@ fun SettingsScreenExpressive(
     }
 
     val personalize = buildList {
+        add(
+            SettingsRow(
+                key = "connected_stores",
+                icon = Icons.Rounded.Link,
+                title = stringResource(R.string.stores_title),
+                summary = stringResource(R.string.stores_settings_desc),
+                action = RowAction.Navigate { navController.navigate(Routes.Stores()) }
+            )
+        )
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
             add(
                 SettingsRow(
@@ -191,24 +175,6 @@ fun SettingsScreenExpressive(
                 action = RowAction.Navigate { showLanguageDialog = true }
             )
         )
-        add(
-            SettingsRow(
-                key = "country",
-                icon = Icons.Rounded.Place,
-                title = stringResource(R.string.country_and_currency),
-                summary = country.value,
-                action = RowAction.Navigate { showCountryDialog = true }
-            )
-        )
-        add(
-            SettingsRow(
-                key = "nsfw",
-                icon = Icons.Rounded.VisibilityOff,
-                title = stringResource(R.string.nsfw_content),
-                summary = stringResource(R.string.nsfw_content_desc),
-                action = RowAction.Toggle(isNsfw) { viewModel.updateNsfwContentAllowance(it) }
-            )
-        )
     }
 
     val notifications = listOf(
@@ -220,13 +186,6 @@ fun SettingsScreenExpressive(
             summary = notificationPrefs.platforms.joinToString(", ")
                 .ifEmpty { stringResource(R.string.all_stores) },
             action = RowAction.Toggle(notificationPrefs.giveawayEnabled) { notificationViewModel.updateGiveawayEnabled(it) }
-        ),
-        SettingsRow(
-            key = "price_drops",
-            icon = Icons.Rounded.Favorite,
-            title = stringResource(R.string.price_drops_on_favorites),
-            summary = stringResource(R.string.price_drop_notifications_desc),
-            action = RowAction.Toggle(notificationPrefs.priceDropEnabled) { notificationViewModel.updatePriceDropEnabled(it) }
         ),
         SettingsRow(
             key = "quiet_hours",
@@ -254,45 +213,11 @@ fun SettingsScreenExpressive(
 
     val support = listOf(
         SettingsRow(
-            key = "coffee",
-            icon = Icons.Rounded.Coffee,
-            title = stringResource(R.string.buy_me_a_coffee),
-            summary = stringResource(R.string.support_development),
-            action = RowAction.Link { uriHandler.safeOpenUri("https://coff.ee/rajkumarbhakta", context) }
-        ),
-        SettingsRow(
-            key = "rate",
-            icon = Icons.Rounded.Star,
-            title = stringResource(R.string.rate_the_app),
-            action = RowAction.Link {
-                uriHandler.safeOpenUri("https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}", context)
-            }
-        ),
-        SettingsRow(
-            key = "issue",
-            icon = Icons.Rounded.BugReport,
-            title = stringResource(R.string.raise_a_issue),
-            action = RowAction.Link { uriHandler.safeOpenUri("https://github.com/Rajkumarbhakta/GDealz/issues", context) }
-        ),
-        SettingsRow(
             key = "source",
             icon = Icons.Rounded.Code,
-            title = stringResource(R.string.source_code),
-            summary = "GitHub",
+            title = stringResource(R.string.original_project),
+            summary = stringResource(R.string.original_project_desc),
             action = RowAction.Link { uriHandler.safeOpenUri("https://github.com/Rajkumarbhakta/GDealz", context) }
-        ),
-        SettingsRow(
-            key = "contact",
-            icon = Icons.Rounded.Mail,
-            title = stringResource(R.string.contact_developer),
-            summary = "contact@rkbapps.in",
-            action = RowAction.Link { uriHandler.safeOpenUri("mailto:contact@rkbapps.in", context) }
-        ),
-        SettingsRow(
-            key = "privacy",
-            icon = Icons.Rounded.PrivacyTip,
-            title = stringResource(R.string.privacy_policy),
-            action = RowAction.Link { uriHandler.safeOpenUri("https://sites.google.com/view/gdealz/home", context) }
         ),
     )
 

@@ -5,6 +5,8 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
+import com.rkbapps.gdealz.connect.StoreParsers
+import com.rkbapps.gdealz.connect.isOwned
 import org.junit.Test
 
 class NotificationFilteringTest {
@@ -123,6 +125,20 @@ class NotificationFilteringTest {
     @Test
     fun `a zero threshold is disabled`() {
         assertTrue(giveaway(worth = "\$0.99").meetsMinWorth(0))
+    }
+
+    // endregion
+
+    // region already owned
+
+    @Test
+    fun `an owned game is recognised whichever store gives it away`() {
+        val owned = setOf(StoreParsers.matchKey("Alien: Isolation"))
+        val offer = giveaway(platforms = "PC, Epic Games Store")
+        assertTrue(offer.copy(title = "Alien: Isolation").isOwned(owned))
+        assertTrue(offer.copy(title = "Alien: Isolation (Epic Games) Giveaway").isOwned(owned))
+        assertFalse(offer.copy(title = "Alien: Isolation - Season Pass").isOwned(owned))
+        assertFalse(offer.copy(title = "Alien: Isolation").isOwned(emptySet()))
     }
 
     // endregion

@@ -8,7 +8,6 @@ package com.rkbapps.gdealz.models
  */
 data class NotificationPreferences(
     val giveawayEnabled: Boolean = true,
-    val priceDropEnabled: Boolean = true,
     val platforms: List<String> = emptyList(),
     val types: List<String> = emptyList(),
     /** Whole currency units. 0 disables the threshold. */

@@ -10,7 +10,6 @@ import com.rkbapps.gdealz.network.GiveawayPlatformNames
 import com.rkbapps.gdealz.network.GiveawayTypes
 import com.rkbapps.gdealz.worker.notification.NotificationWorker
 import com.rkbapps.gdealz.worker.notification.NotificationWorkerRepository
-import com.rkbapps.gdealz.worker.price_tracker.PriceDropWorker
 import dagger.hilt.android.lifecycle.HiltViewModel
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.flow.SharingStarted
@@ -43,15 +42,6 @@ class NotificationSettingsViewModel @Inject constructor(
             NotificationWorker.primeSeenGiveaways(context)
         } else {
             NotificationWorker.cancelGiveawayWorker(context)
-        }
-    }
-
-    fun updatePriceDropEnabled(value: Boolean) = viewModelScope.launch {
-        repository.setPriceDropEnabled(value)
-        if (value) {
-            PriceDropWorker.schedulePriceDropWorker(context)
-        } else {
-            PriceDropWorker.cancelPriceDropWorker(context)
         }
     }
 

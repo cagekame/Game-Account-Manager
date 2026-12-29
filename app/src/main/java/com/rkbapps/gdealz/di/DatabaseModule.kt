@@ -8,6 +8,7 @@ import com.rkbapps.gdealz.db.GDatabase
 import com.rkbapps.gdealz.db.MIGRATION_1_2
 import com.rkbapps.gdealz.db.MIGRATION_2_3
 import com.rkbapps.gdealz.db.MIGRATION_3_4
+import com.rkbapps.gdealz.db.MIGRATION_4_5
 import com.rkbapps.gdealz.db.dao.FavDealsDao
 import com.rkbapps.gdealz.db.dao.StoreDao
 import dagger.Module
@@ -29,7 +30,7 @@ object DatabaseModule {
             GDatabase::class.java,
             "g-database"
         )
-            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4)
+            .addMigrations(MIGRATION_1_2, MIGRATION_2_3, MIGRATION_3_4, MIGRATION_4_5)
             .build()
     }
 
@@ -49,6 +50,10 @@ object DatabaseModule {
     @Provides
     @Singleton
     fun providesGiveawaysDao(database: GDatabase) = database.giveawaysDao()
+
+    @Provides
+    @Singleton
+    fun providesOwnedGamesDao(database: GDatabase) = database.ownedGamesDao()
 
 
 

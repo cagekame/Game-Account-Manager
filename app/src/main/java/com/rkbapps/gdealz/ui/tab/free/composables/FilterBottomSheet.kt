@@ -50,10 +50,7 @@ import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.rkbapps.gdealz.R
 import com.rkbapps.gdealz.models.FreeDealsFilter
-import com.rkbapps.gdealz.models.IsThereAnyDealFilters
 import com.rkbapps.gdealz.ui.theme.GDealzTheme
-import com.rkbapps.gdealz.util.IsThereAnyDealSortingOptions
-import com.rkbapps.gdealz.util.StoreUtil
 
 
 val filterOptionsMap = mapOf(

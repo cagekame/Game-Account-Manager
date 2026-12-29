@@ -25,7 +25,6 @@ import androidx.compose.material.icons.filled.NotificationsActive
 import androidx.compose.material.icons.filled.OpenInNew
 import androidx.compose.material.icons.filled.Send
 import androidx.compose.material.icons.filled.Storefront
-import androidx.compose.material.icons.filled.TrendingDown
 import androidx.compose.material3.Button
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
@@ -172,17 +171,6 @@ fun NotificationSettingsScreen(
             }
 
             item(key = "divider 1") { HorizontalDivider() }
-
-            item(key = "price drop toggle") {
-                TextWithSwitch(
-                    text = stringResource(R.string.price_drop_notifications),
-                    subText = stringResource(R.string.price_drop_notifications_desc),
-                    checked = prefs.priceDropEnabled,
-                    icon = Icons.Default.TrendingDown
-                ) { viewModel.updatePriceDropEnabled(it) }
-            }
-
-            item(key = "divider 2") { HorizontalDivider() }
 
             item(key = "quiet hours") {
                 TextWithSwitch(

@@ -17,14 +17,16 @@ import coil.request.ImageRequest
 import coil.request.SuccessResult
 import com.rkbapps.gdealz.R
 import com.rkbapps.gdealz.activity.MainActivity
+import com.rkbapps.gdealz.connect.GiveawayClaimer
+import com.rkbapps.gdealz.connect.GiveawayFeed
+import com.rkbapps.gdealz.connect.StoreLibrary
+import com.rkbapps.gdealz.connect.isOwned
+import kotlinx.coroutines.flow.first
 import com.rkbapps.gdealz.db.NotificationPreferencesRepository
 import com.rkbapps.gdealz.db.dao.GiveawaysDao
 import com.rkbapps.gdealz.models.Giveaway
 import com.rkbapps.gdealz.models.NotificationPreferences
 import com.rkbapps.gdealz.navigation.DeepLinkBasePaths
-import com.rkbapps.gdealz.network.NetworkResponse
-import com.rkbapps.gdealz.network.api.GamePowerApi
-import com.rkbapps.gdealz.network.safeApiCall
 import com.rkbapps.gdealz.util.UiState
 import com.rkbapps.gdealz.util.matchesFilter
 import com.rkbapps.gdealz.util.meetsMinWorth
@@ -36,7 +38,9 @@ import javax.inject.Inject
 
 class NotificationWorkerRepository @Inject constructor(
     private val giveawaysDao: GiveawaysDao,
-    private val gamePowerApi: GamePowerApi,
+    private val feed: GiveawayFeed,
+    private val claimer: GiveawayClaimer,
+    private val library: StoreLibrary,
     private val notificationPreferences: NotificationPreferencesRepository,
     @ApplicationContext private val context: Context
 ) {
@@ -50,11 +54,22 @@ class NotificationWorkerRepository @Inject constructor(
      * "already seen" baseline. Filtering the baseline would freeze it and dump a backlog the next
      * time the user widened a filter.
      */
-    fun filterForNotification(
+    suspend fun filterForNotification(
         giveaways: List<Giveaway>,
         prefs: NotificationPreferences
-    ): List<Giveaway> = giveaways.filter {
-        it.matchesFilter(prefs.platforms, prefs.types) && it.meetsMinWorth(prefs.minWorth)
+    ): List<Giveaway> {
+        val ownedKeys = library.ownedKeys.first()
+        return giveaways.filter {
+            it.matchesFilter(prefs.platforms, prefs.types) && it.meetsMinWorth(prefs.minWorth) &&
+                // Already in the user's library, or about to be: the claim sends its own notification.
+                !it.isClaimed && !claimer.willAutoClaim(it) &&
+                !it.isOwned(ownedKeys)
+        }
+    }
+
+    /** Claims what the connected stores let the app claim by itself. */
+    suspend fun autoClaimSaved() {
+        claimer.autoClaim(getSavedGiveaways().data.orEmpty())
     }
 
     /**
@@ -69,28 +84,11 @@ class NotificationWorkerRepository @Inject constructor(
     }
     suspend fun getGiveaways(): UiState<List<Giveaway>> {
         Log.d("NotificationWorkerRepo", "Fetching giveaways from API")
-        val response = safeApiCall { gamePowerApi.getGiveawayByFilter() }
-        return when (response) {
-            is NetworkResponse.Error.HttpError -> {
-                UiState(error = "Code : ${response.errorCode} Error : ${response.error.localizedMessage}")
-            }
-
-            NetworkResponse.Error.NetworkError -> {
-                UiState(error = context.getString(R.string.unable_to_connect))
-            }
-
-            NetworkResponse.Error.UnknownError -> {
-                UiState(error = context.getString(R.string.no_active_giveaways))
-            }
-
-            is NetworkResponse.Success<List<Giveaway>?> -> {
-                val data = response.value
-                if (!data.isNullOrEmpty()) {
-                    UiState(data = data)
-                } else {
-                    UiState(error = context.getString(R.string.no_active_giveaways))
-                }
-            }
+        val data = feed.fetch() ?: return UiState(error = context.getString(R.string.unable_to_connect))
+        return if (data.isNotEmpty()) {
+            UiState(data = data)
+        } else {
+            UiState(error = context.getString(R.string.no_active_giveaways))
         }
     }
 
@@ -242,14 +240,23 @@ class NotificationWorkerRepository @Inject constructor(
             )
         }
 
-       /* giveaway.openGiveawayUrl.let {giveawayUrl->
-            val claimPendingIntent = claimPendingIntent(context, giveaway.id, index)
-            notification.addAction(
-                R.drawable.console,
-                "Claim",
-                claimPendingIntent
+        // A page has to be opened by the notification itself: Android does not let a receiver do it.
+        val claimAction = if (claimer.canClaimDirectly(giveaway)) {
+            GiveawayActionReceiver.pendingIntent(context, GiveawayActionReceiver.ACTION_CLAIM, giveaway.id)
+        } else {
+            PendingIntent.getActivity(
+                context,
+                giveaway.id,
+                claimer.claimPageIntent(context, giveaway),
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
-        }*/
+        }
+        notification.addAction(0, context.getString(R.string.claim), claimAction)
+        notification.addAction(
+            0,
+            context.getString(R.string.ignore),
+            GiveawayActionReceiver.pendingIntent(context, GiveawayActionReceiver.ACTION_IGNORE, giveaway.id)
+        )
 
         return notification.build()
     }

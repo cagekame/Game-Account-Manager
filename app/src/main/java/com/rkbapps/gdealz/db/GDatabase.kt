@@ -7,16 +7,19 @@ import androidx.room.migration.Migration
 import androidx.sqlite.db.SupportSQLiteDatabase
 import com.rkbapps.gdealz.db.dao.FavDealsDao
 import com.rkbapps.gdealz.db.dao.GiveawaysDao
+import com.rkbapps.gdealz.db.dao.OwnedGamesDao
 import com.rkbapps.gdealz.db.dao.StoreDao
 import com.rkbapps.gdealz.db.entity.FavDeals
+import com.rkbapps.gdealz.db.entity.OwnedGame
 import com.rkbapps.gdealz.db.entity.Store
 import com.rkbapps.gdealz.models.Giveaway
 
-@Database(entities = [Store::class,FavDeals::class, Giveaway::class], version = 4, exportSchema = false)
+@Database(entities = [Store::class,FavDeals::class, Giveaway::class, OwnedGame::class], version = 5, exportSchema = false)
 abstract class GDatabase:RoomDatabase() {
     abstract fun storeDao():StoreDao
     abstract fun favDealsDao():FavDealsDao
     abstract fun giveawaysDao(): GiveawaysDao
+    abstract fun ownedGamesDao(): OwnedGamesDao
 }
 
 
@@ -41,6 +44,15 @@ val MIGRATION_2_3 = object : Migration(2, 3) {
             db.execSQL("ALTER TABLE `fav-deals` ADD COLUMN discountPercentage REAL")
             db.execSQL("ALTER TABLE `fav-deals` ADD COLUMN currencySymbol TEXT")
         } catch (_: Exception) {}
+    }
+}
+
+val MIGRATION_4_5 = object : Migration(4, 5) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `owned_games` (`store` TEXT NOT NULL, `gameId` TEXT NOT NULL, " +
+                "`title` TEXT NOT NULL, `matchKey` TEXT NOT NULL, PRIMARY KEY(`store`, `gameId`))"
+        )
     }
 }
 

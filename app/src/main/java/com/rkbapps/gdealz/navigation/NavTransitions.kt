@@ -25,16 +25,8 @@ private const val FadeThroughScale = 0.96f
 // Material's emphasized decelerate curve.
 private val EnterEasing = CubicBezierEasing(0.05f, 0.7f, 0.1f, 1f)
 
-private fun NavBackStackEntry.isImageViewer() =
-    destination.hasRoute<Routes.ScreenshotViewer>() || destination.hasRoute<Routes.ImagePreview>()
-
-private fun NavBackStackEntry.isDetailPage() = isImageViewer() ||
-    destination.hasRoute<Routes.IsThereAnyDealSteamGameDetails>() ||
-    destination.hasRoute<Routes.GameInfo>() ||
+private fun NavBackStackEntry.isDetailPage() =
     destination.hasRoute<Routes.FreeGameDetails>()
-
-/** The shared image carries the movement into the viewer, so the pages themselves only fade. */
-private fun NavScope.involvesImageViewer() = initialState.isImageViewer() || targetState.isImageViewer()
 
 /** Tabs are siblings, so they fade through; anything else is a step deeper or back out. */
 private fun NavScope.isBetweenTabs() = !initialState.isDetailPage() && !targetState.isDetailPage()
@@ -54,7 +46,6 @@ private fun slideOut(toFraction: Float): ExitTransition =
 
 internal val navEnterTransition: NavScope.() -> EnterTransition = {
     when {
-        involvesImageViewer() -> fadeIn(tween(ExitMillis))
         isBetweenTabs() -> fadeThroughIn()
         else -> slideIn(fromFraction = 0.25f)
     }
@@ -62,7 +53,6 @@ internal val navEnterTransition: NavScope.() -> EnterTransition = {
 
 internal val navExitTransition: NavScope.() -> ExitTransition = {
     when {
-        involvesImageViewer() -> fadeOut(tween(ExitMillis))
         isBetweenTabs() -> fadeThroughOut()
         else -> slideOut(toFraction = -0.1f)
     }
@@ -70,7 +60,6 @@ internal val navExitTransition: NavScope.() -> ExitTransition = {
 
 internal val navPopEnterTransition: NavScope.() -> EnterTransition = {
     when {
-        involvesImageViewer() -> fadeIn(tween(ExitMillis))
         isBetweenTabs() -> fadeThroughIn()
         else -> slideIn(fromFraction = -0.1f)
     }
@@ -78,7 +67,6 @@ internal val navPopEnterTransition: NavScope.() -> EnterTransition = {
 
 internal val navPopExitTransition: NavScope.() -> ExitTransition = {
     when {
-        involvesImageViewer() -> fadeOut(tween(ExitMillis))
         isBetweenTabs() -> fadeThroughOut()
         else -> slideOut(toFraction = 0.25f)
     }
@@ -94,7 +82,7 @@ private fun predictiveDirection(swipeEdge: Int) = if (swipeEdge == BackEventComp
 
 internal val navPredictivePopEnterTransition: NavScope.(Int) -> EnterTransition = { swipeEdge ->
     val scale = scaleIn(tween(PredictiveMillis, easing = LinearEasing), initialScale = FadeThroughScale)
-    if (involvesImageViewer() || isBetweenTabs()) {
+    if (isBetweenTabs()) {
         scale
     } else {
         scale + slideInHorizontally(tween(PredictiveMillis, easing = LinearEasing)) {
@@ -106,7 +94,7 @@ internal val navPredictivePopEnterTransition: NavScope.(Int) -> EnterTransition 
 internal val navPredictivePopExitTransition: NavScope.(Int) -> ExitTransition = { swipeEdge ->
     val scaleAndFade = scaleOut(tween(PredictiveMillis, easing = LinearEasing), targetScale = 0.9f) +
         fadeOut(tween(PredictiveMillis - PredictiveFadeDelayMillis, PredictiveFadeDelayMillis, LinearEasing))
-    if (involvesImageViewer() || isBetweenTabs()) {
+    if (isBetweenTabs()) {
         scaleAndFade
     } else {
         scaleAndFade + slideOutHorizontally(tween(PredictiveMillis, easing = LinearEasing)) {

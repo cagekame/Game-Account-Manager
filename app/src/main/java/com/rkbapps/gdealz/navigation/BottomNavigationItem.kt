@@ -10,19 +10,6 @@ sealed class BottomNavigationItem(
     @DrawableRes val icon: Int,
     @DrawableRes val selectedIcon: Int
 ) {
-    data object Deals : BottomNavigationItem(
-        Routes.Deals, R.string.tab_deals,
-        R.drawable.cart_outlined, R.drawable.cart_filled
-    )
-
-    data object Search :
-        BottomNavigationItem(
-            Routes.Search,
-            title = R.string.search,
-            icon = R.drawable.search,
-            selectedIcon = R.drawable.search
-        )
-
     data object Free :
         BottomNavigationItem(
             Routes.FreeDeals,
@@ -31,11 +18,11 @@ sealed class BottomNavigationItem(
             selectedIcon = R.drawable.gift_filled
         )
 
-    data object Fav : BottomNavigationItem(
-        Routes.Fav,
-        title = R.string.tab_fav,
-        icon = R.drawable.fav_outlined,
-        R.drawable.fav_filled
+    data object Library : BottomNavigationItem(
+        Routes.Library,
+        title = R.string.my_games,
+        icon = R.drawable.search,
+        selectedIcon = R.drawable.search
     )
 
     data object Settings : BottomNavigationItem(

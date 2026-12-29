@@ -3,6 +3,7 @@ package com.rkbapps.gdealz.activity
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.lifecycleScope
 import androidx.lifecycle.viewModelScope
+import com.rkbapps.gdealz.connect.StoreLibrary
 import com.rkbapps.gdealz.db.PreferenceManager
 import com.rkbapps.gdealz.ui.theme.AccentColor
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -13,8 +14,14 @@ import javax.inject.Inject
 
 @HiltViewModel
 class MainViewModel @Inject constructor(
-    private val preferenceManager: PreferenceManager
+    private val preferenceManager: PreferenceManager,
+    library: StoreLibrary,
 ): ViewModel() {
+
+    init {
+        library.refreshOld()
+    }
+
     val isSystemTheme = preferenceManager.getBooleanPreference(PreferenceManager.IS_USE_SYSTEM_THEME, true)
         .stateIn(
             viewModelScope,

@@ -29,17 +29,21 @@ class PreferenceManager @Inject constructor(
     companion object{
         val IS_USE_SYSTEM_THEME = booleanPreferencesKey("is_use_system_theme")
         val IS_DARK_THEME = booleanPreferencesKey("is_use_dark_theme")
-        val SELECTED_COUNTRY = stringPreferencesKey("selected_country")
-        val IS_NSFW_ALLOWED = booleanPreferencesKey("is_nsfw_allowed")
         val IS_DYNAMIC_THEME = booleanPreferencesKey("is_dynamic_theme")
         val FAV_STORE_IDS = stringPreferencesKey("fav_store_ids")
         val RECENT_SEARCHES = stringPreferencesKey("recent_searches")
         val IS_CLASSIC_UI = booleanPreferencesKey("is_classic_ui")
         val ACCENT_COLOR = stringPreferencesKey("accent_color")
 
+        // Connected stores. Names only: sessions stay in the WebView's cookie storage.
+        val CONNECTED_STORES = stringPreferencesKey("connected_stores")
+        val ATTEMPTED_CLAIMS = stringPreferencesKey("attempted_claims")
+        val LIBRARY_READ_TIMES = stringPreferencesKey("library_read_times")
+        val IS_AUTO_CLAIM_ENABLED = booleanPreferencesKey("is_auto_claim_enabled")
+        val IS_STORE_ONBOARDING_DONE = booleanPreferencesKey("is_store_onboarding_done")
+
         // Notification customization
         val IS_GIVEAWAY_NOTIFICATION_ENABLED = booleanPreferencesKey("is_giveaway_notification_enabled")
-        val IS_PRICE_DROP_NOTIFICATION_ENABLED = booleanPreferencesKey("is_price_drop_notification_enabled")
         val NOTIFICATION_PLATFORMS = stringPreferencesKey("notification_platforms")
         val NOTIFICATION_TYPES = stringPreferencesKey("notification_types")
         val NOTIFICATION_MIN_WORTH = intPreferencesKey("notification_min_worth")

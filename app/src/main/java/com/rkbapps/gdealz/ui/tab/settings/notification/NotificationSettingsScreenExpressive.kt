@@ -20,7 +20,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Send
 import androidx.compose.material.icons.rounded.CardGiftcard
-import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Settings as SettingsIcon
 import androidx.compose.material3.Button
@@ -58,7 +57,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.navigation.NavHostController
 import com.rkbapps.gdealz.R
-import com.rkbapps.gdealz.ui.tab.free.composables.SelectableChip
+import com.rkbapps.gdealz.ui.composables.SelectableChip
 import com.rkbapps.gdealz.ui.tab.settings.GroupAccent
 import com.rkbapps.gdealz.ui.tab.settings.GroupHeader
 import com.rkbapps.gdealz.ui.tab.settings.RowAction
@@ -85,7 +84,6 @@ fun NotificationSettingsScreenExpressive(
     var quietHourTarget by remember { mutableStateOf<QuietHourTarget?>(null) }
 
     val giftAccent = GroupAccent(MaterialTheme.extendedColors.giftContainer, MaterialTheme.extendedColors.onGiftContainer)
-    val dealAccent = GroupAccent(MaterialTheme.extendedColors.dealContainer, MaterialTheme.extendedColors.onDealContainer)
     val deliveryAccent = GroupAccent(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
 
     val giveawayRows = if (prefs.giveawayEnabled) 4 else 1
@@ -181,24 +179,6 @@ fun NotificationSettingsScreenExpressive(
                             .padding(top = RowGap)
                     )
                 }
-            }
-
-            item(key = "favorites_header") {
-                GroupHeader(R.string.favorites_title, Modifier.animateItem())
-            }
-            item(key = "price_drops") {
-                SettingsRowItem(
-                    row = SettingsRow(
-                        key = "price_drops",
-                        icon = Icons.Rounded.Favorite,
-                        title = stringResource(R.string.price_drops_on_favorites),
-                        summary = stringResource(R.string.price_drop_notifications_desc),
-                        action = RowAction.Toggle(prefs.priceDropEnabled) { viewModel.updatePriceDropEnabled(it) }
-                    ),
-                    shape = GroupedListShapes.single,
-                    accent = dealAccent,
-                    modifier = Modifier.animateItem()
-                )
             }
 
             item(key = "delivery_header") {

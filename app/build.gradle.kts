@@ -1,7 +1,6 @@
 import org.gradle.kotlin.dsl.withType
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
-import org.jetbrains.kotlin.konan.properties.Properties
 
 plugins {
     alias(libs.plugins.androidApplication)
@@ -10,12 +9,6 @@ plugins {
     alias(libs.plugins.devtools.ksp)
     alias(libs.plugins.compose.compiler)
     alias(libs.plugins.kotlinx.serialization)
-}
-
-val properties = Properties()
-val propertiesFile: File? = rootProject.file("secret.properties")
-if (propertiesFile?.exists()==true){
-    propertiesFile.inputStream().use { properties.load(it) }
 }
 
 android {
@@ -33,14 +26,6 @@ android {
         targetSdk = 37
         versionCode = 20
         versionName = "2.0.1"
-
-        // build configs
-        // secret.properties holds the key already quoted; CI has no such file and passes the raw
-        // key in the API_KEY environment variable instead.
-        val apiKey = properties.getProperty("API_KEY")
-            ?: System.getenv("API_KEY")?.takeIf { it.isNotBlank() }?.let { "\"$it\"" }
-            ?: error("API_KEY not set: add it to secret.properties or the API_KEY environment variable")
-        buildConfigField("String", "API_KEY", apiKey)
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables {
@@ -62,6 +47,10 @@ android {
 
 
     buildTypes {
+        debug {
+            // Installs next to the published app instead of clashing with its signature.
+            applicationIdSuffix = ".prova"
+        }
         release {
             val releaseSigning = signingConfigs.getByName("release")
             if (releaseSigning.storeFile != null) {
@@ -84,6 +73,11 @@ android {
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
+    }
+
+    lint {
+        // Untranslated strings fall back to English.
+        disable += "MissingTranslation"
     }
 
     buildFeatures {
@@ -151,7 +145,6 @@ dependencies {
     annotationProcessor(libs.room.compiler)
     ksp(libs.room.compiler)
     implementation(libs.androidx.room.ktx)
-    implementation(libs.androidx.room.paging)
 
     //coil
     implementation(libs.coil.compose)
@@ -161,10 +154,6 @@ dependencies {
 
     //lottie
     implementation(libs.lottie.compose)
-
-    //paging 3
-    implementation(libs.pagging.runtime)
-    implementation(libs.pagging.compose)
 
     //work manager
     implementation(libs.work.runtime)

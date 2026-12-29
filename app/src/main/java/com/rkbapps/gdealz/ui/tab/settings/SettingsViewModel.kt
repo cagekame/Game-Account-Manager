@@ -30,16 +30,6 @@ class SettingsViewModel @Inject constructor(
         SharingStarted.WhileSubscribed(5000),
         false
     )
-    val selectedCountry = repository.selectedCountry.stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(5000),
-        "US"
-    )
-    val isNsfw = repository.isNsfw.stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(5000),
-        false
-    )
     val isDynamicTheme = repository.isDynamicTheme.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
@@ -64,11 +54,6 @@ class SettingsViewModel @Inject constructor(
         viewModelScope.launch { repository.updateIsSystemTheme(value) }
 
     fun updateTheme(value: Boolean) = viewModelScope.launch { repository.updateTheme(value) }
-
-    fun updateCountry(value: String) = viewModelScope.launch { repository.updateCountry(value) }
-
-    fun updateNsfwContentAllowance(value: Boolean) =
-        viewModelScope.launch { repository.updateNsfwContentAllowance(value) }
 
     fun updateDynamicTheme(value: Boolean) =
         viewModelScope.launch { repository.updateIsDynamicTheme(value) }

@@ -4,12 +4,8 @@ import android.content.Context
 import com.google.gson.Gson
 import com.google.gson.GsonBuilder
 import com.rkbapps.gdealz.BuildConfig
-import com.rkbapps.gdealz.network.ApiConst
-import com.rkbapps.gdealz.network.ApiConst.CHEAP_SHARK_BASE_URL
 import com.rkbapps.gdealz.network.ApiConst.BASE_URL_GAME_POWER
 import com.rkbapps.gdealz.network.api.GamePowerApi
-import com.rkbapps.gdealz.network.api.IsThereAnyDealApi
-import com.rkbapps.gdealz.network.api.SteamApi
 import com.rkbapps.gdealz.util.hasNetwork
 import dagger.Module
 import dagger.Provides
@@ -39,7 +35,12 @@ NetworkModule {
             .readTimeout(10, TimeUnit.SECONDS)
             .writeTimeout(10, TimeUnit.SECONDS)
             .cache(myCache)
-            .addInterceptor(HttpLoggingInterceptor().setLevel(HttpLoggingInterceptor.Level.BODY))
+            // A release logs nothing of what the user does.
+            .addInterceptor(
+                HttpLoggingInterceptor().setLevel(
+                    if (BuildConfig.DEBUG) HttpLoggingInterceptor.Level.BASIC else HttpLoggingInterceptor.Level.NONE
+                )
+            )
             .addInterceptor {chain ->
                 var request = chain.request()
                 val hasNetwork = context.hasNetwork() == true
@@ -66,16 +67,6 @@ NetworkModule {
 
     @Provides
     @Singleton
-    fun provideRetrofit(client: OkHttpClient): Retrofit {
-        return Retrofit.Builder()
-            .baseUrl(CHEAP_SHARK_BASE_URL)
-            .client(client)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-    }
-
-    @Provides
-    @Singleton
     fun provideGamePowerApi(client: OkHttpClient):GamePowerApi{
         return Retrofit.Builder()
             .baseUrl(BASE_URL_GAME_POWER)
@@ -83,28 +74,6 @@ NetworkModule {
             .addConverterFactory(GsonConverterFactory.create())
             .build()
             .create(GamePowerApi::class.java)
-    }
-
-    @Provides
-    @Singleton
-    fun provideSteamApi(client: OkHttpClient): SteamApi {
-        return Retrofit.Builder()
-            .baseUrl(ApiConst.STEAM_URL)
-            .client(client)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-            .create(SteamApi::class.java)
-    }
-
-    @Provides
-    @Singleton
-    fun provideIsThereAnyDealApi(client: OkHttpClient): IsThereAnyDealApi{
-        return Retrofit.Builder()
-            .baseUrl(ApiConst.IS_THERE_ANY_DEAL_BASE_URL)
-            .client(client)
-            .addConverterFactory(GsonConverterFactory.create())
-            .build()
-            .create(IsThereAnyDealApi::class.java)
     }
 
 

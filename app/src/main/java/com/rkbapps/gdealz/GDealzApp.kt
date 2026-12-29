@@ -2,11 +2,12 @@ package com.rkbapps.gdealz
 
 import android.app.Application
 import androidx.hilt.work.HiltWorkerFactory
+import androidx.core.app.NotificationManagerCompat
 import androidx.work.Configuration
+import androidx.work.WorkManager
 import com.rkbapps.gdealz.db.NotificationPreferencesRepository
 import com.rkbapps.gdealz.worker.notification.NotificationChannels
 import com.rkbapps.gdealz.worker.notification.NotificationWorker
-import com.rkbapps.gdealz.worker.price_tracker.PriceDropWorker
 import dagger.hilt.android.HiltAndroidApp
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -31,7 +32,13 @@ class GDealzApp() :Application(),Configuration.Provider{
             migrateLegacyChannel()
         }
         NotificationWorker.scheduleGiveawayWorker(this)
-        PriceDropWorker.schedulePriceDropWorker(this)
+        removePriceTracking()
+    }
+
+    /** Earlier versions checked prices in the background; an update must not leave that running. */
+    private fun removePriceTracking() {
+        WorkManager.getInstance(this).cancelUniqueWork("PriceDropWorker")
+        NotificationManagerCompat.from(this).deleteNotificationChannel("price_drop_channel_id")
     }
 
     /**

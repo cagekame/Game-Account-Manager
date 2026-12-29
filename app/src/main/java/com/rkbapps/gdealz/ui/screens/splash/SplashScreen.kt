@@ -68,7 +68,7 @@ fun SplashScreen(
             if (isSuccess.value) {
                 LaunchedEffect(key1 = Unit) {
                     delay(500L.milliseconds)
-                    navController.navigate(Routes.Main) {
+                    navController.navigate(viewModel.nextRoute) {
                         popUpTo(Routes.Splash) { inclusive = true }
                     }
                 }

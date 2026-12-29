@@ -1,14 +1,16 @@
 package com.rkbapps.gdealz.ui.tab.free
 
-import android.util.Log
+import android.content.Context
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
+import com.rkbapps.gdealz.connect.GiveawayClaimer
+import com.rkbapps.gdealz.connect.StoreLibrary
+import com.rkbapps.gdealz.connect.isOwned
 import com.rkbapps.gdealz.db.dao.GiveawaysDao
 import com.rkbapps.gdealz.models.FreeDealsFilter
 import com.rkbapps.gdealz.models.Giveaway
 import com.rkbapps.gdealz.util.matchesFilter
-import com.rkbapps.gdealz.util.toPlatformList
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -16,6 +18,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import javax.inject.Inject
 
@@ -23,15 +26,14 @@ import javax.inject.Inject
 class FreeDealsViewModel @Inject constructor(
     private val repository: FreeDealsRepository,
     private val gson: Gson,
-    private val giveawaysDao: GiveawaysDao
+    private val giveawaysDao: GiveawaysDao,
+    private val claimer: GiveawayClaimer,
+    library: StoreLibrary,
 ) : ViewModel() {
 
     private val _filter = MutableStateFlow(FreeDealsFilter())
     val filter = _filter.asStateFlow()
 
-
-    val stores = giveawaysDao.getPlatforms().map { rows -> rows.flatMap { it.toPlatformList() }.distinct().sorted() }
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val types = giveawaysDao.getTypes().map { rows -> rows.distinct().sorted() }.stateIn(
         viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList()
@@ -40,17 +42,19 @@ class FreeDealsViewModel @Inject constructor(
     val giveaways = giveawaysDao.getGiveawaysByOrder()
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
-    val claimedGiveaway = giveawaysDao.getGiveawaysByClaimed(true).stateIn(
+    // A game the user already has, on any connected store, is not offered again.
+    private val allUnclaimed = giveawaysDao.getGiveawaysByClaimed(false).combine(library.ownedKeys) { items, ownedKeys ->
+        items.filterNot { it.isOwned(ownedKeys) }
+    }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
         emptyList()
     )
 
-    private val allUnclaimed = giveawaysDao.getGiveawaysByClaimed(false).stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(5000),
-        emptyList()
-    )
+    /** Only stores that have something to show, plus any that is selected, so it can be deselected. */
+    val stores = allUnclaimed.combine(_filter) { items, filter ->
+        (items.map { it.storeName() } + filter.stores).filter { it.isNotEmpty() }.distinct().sorted()
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     val unClaimedGiveaway = allUnclaimed.combine(_filter){ items, filter ->
         items.filter { it.matchesFilter(filter.stores, filter.types) }
@@ -61,6 +65,7 @@ class FreeDealsViewModel @Inject constructor(
     )
 
     val giveawayState = repository.giveawayState
+
 
     init {
         viewModelScope.launch {
@@ -82,17 +87,17 @@ class FreeDealsViewModel @Inject constructor(
         _filter.value = filter
     }
 
+    fun toggleStore(store: String) = _filter.update {
+        it.copy(stores = if (store in it.stores) it.stores - store else it.stores + store)
+    }
+
     fun clearFilter(){
         _filter.value = FreeDealsFilter()
     }
 
-    /** How many unclaimed giveaways [filter] would show, for the filter sheet's apply button. */
-    fun countUnclaimed(filter: FreeDealsFilter): Int = allUnclaimed.value.count { it.matchesFilter(filter.stores, filter.types) }
-
-    fun setClaimed(giveaway: Giveaway, claimed: Boolean) {
-        viewModelScope.launch {
-            giveawaysDao.updateGiveaway(giveaway.copy(isClaimed = claimed))
-        }
+    /** Claims in place where the store allows it, otherwise opens the offer's page. */
+    fun claim(context: Context, giveaway: Giveaway) {
+        viewModelScope.launch { claimer.open(context, giveaway) }
     }
 
 }

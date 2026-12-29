@@ -9,6 +9,7 @@ import androidx.core.os.LocaleListCompat
 import dagger.hilt.android.qualifiers.ApplicationContext
 import jakarta.inject.Inject
 import jakarta.inject.Singleton
+import java.util.Locale
 
 data class Language(
     val name: String,
@@ -18,6 +19,7 @@ data class Language(
 
 val appLanguages = listOf(
     Language("english","en", "English"), // default language
+    Language("italian", "it", "Italiano"),
     Language("russian","ru", "Русский"),
     Language("portuguese", "pt", "Português"),
     Language("spanish", "es", "Español"),
@@ -68,6 +70,10 @@ object AppLocaleManager {
     }
 
     private fun getDefaultLanguageCode(): String {
-        return  appLanguages.first().code
+        // With no choice made in the app, Android shows the phone's language when we have it.
+        val system = Locale.getDefault()
+        return appLanguages.find { it.code.equals(system.toLanguageTag(), ignoreCase = true) }?.code
+            ?: appLanguages.find { it.code == system.language }?.code
+            ?: appLanguages.first().code
     }
 }

@@ -22,17 +22,13 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
-import androidx.compose.material.icons.filled.Block
 import androidx.compose.material.icons.filled.BrightnessAuto
-import androidx.compose.material.icons.filled.BugReport
-import androidx.compose.material.icons.filled.Coffee
 import androidx.compose.material.icons.filled.DarkMode
 import androidx.compose.material.icons.filled.History
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.LightMode
-import androidx.compose.material.icons.filled.Mail
 import androidx.compose.material.icons.filled.Notifications
-import androidx.compose.material.icons.outlined.PrivacyTip
+import androidx.compose.material.icons.outlined.Link
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
@@ -78,13 +74,11 @@ import androidx.navigation.compose.rememberNavController
 import com.rkbapps.gdealz.R
 import com.rkbapps.gdealz.navigation.Routes
 import com.rkbapps.gdealz.ui.composables.AccentColorPicker
-import com.rkbapps.gdealz.ui.composables.ChooseCountryDialog
 import com.rkbapps.gdealz.ui.composables.CommonFilledIconButton
 import com.rkbapps.gdealz.ui.composables.CommonTopBar
 import com.rkbapps.gdealz.ui.composables.isAccentPickerVisible
 import com.rkbapps.gdealz.ui.theme.GDealzTheme
 import com.rkbapps.gdealz.util.AppLocaleManager
-import com.rkbapps.gdealz.util.Country
 import com.rkbapps.gdealz.util.appLanguages
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -99,17 +93,11 @@ fun SettingsScreen(
 
     val isSystemTheme by viewModel.isSystemTheme.collectAsStateWithLifecycle()
     val isDarkTheme by viewModel.isDarkTheme.collectAsStateWithLifecycle()
-    val selectedCountry by viewModel.selectedCountry.collectAsStateWithLifecycle()
-    val isNsfw by viewModel.isNsfw.collectAsStateWithLifecycle()
     val isDynamicColor by viewModel.isDynamicTheme.collectAsStateWithLifecycle()
     val isClassicUi by viewModel.isClassicUi.collectAsStateWithLifecycle()
     val accentColor by viewModel.accentColor.collectAsStateWithLifecycle()
 
-    val selectedCountryEnum = remember(selectedCountry) {
-        if (selectedCountry == null) Country.US else Country.valueOf(selectedCountry!!)
-    }
 
-    var isChooseCountryDialogOpen by remember { mutableStateOf(false) }
     var isLanguageDialogOpen by remember { mutableStateOf(false) }
 
     val currentLanguageCode = AppLocaleManager.getLanguageCode(context = context)
@@ -123,20 +111,6 @@ fun SettingsScreen(
         }
     ) { innerPadding ->
 
-
-        if (isChooseCountryDialogOpen){
-            Dialog(
-                onDismissRequest = { isChooseCountryDialogOpen=false }
-            ) {
-                ChooseCountryDialog(
-                    modifier = Modifier.height(500.dp),
-                    selectedCountry = selectedCountryEnum
-                ) {
-                    viewModel.updateCountry(it.key)
-                    isChooseCountryDialogOpen=false
-                }
-            }
-        }
 
         if (isLanguageDialogOpen) {
             Dialog(
@@ -184,60 +158,13 @@ fun SettingsScreen(
                             ) {
                                 uriHandler.safeOpenUri("https://github.com/Rajkumarbhakta/GDealz", context)
                             }
-                            CommonFilledIconButton(
-                                icon = Icons.Default.Mail,
-                                colors = IconButtonDefaults.filledIconButtonColors(
-                                    containerColor = MaterialTheme.colorScheme.onPrimary,
-                                    contentColor = MaterialTheme.colorScheme.primary
-                                )
-                            ) {
-                                uriHandler.safeOpenUri("mailto:contact@rkbapps.in", context)
-                            }
 
                         }
 
-                        HorizontalDivider()
-
-                        Spacer(Modifier.height(10.dp))
-
-                        Button(
-                            onClick = {
-                                uriHandler.safeOpenUri("https://github.com/Rajkumarbhakta/GDealz/issues", context)
-                            },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.onPrimary,
-                                contentColor = MaterialTheme.colorScheme.primary
-                            )
-                        ) {
-                            Row(verticalAlignment = Alignment.CenterVertically) {
-                                Icon(imageVector = Icons.Default.BugReport,"")
-                                Text(stringResource(R.string.raise_a_issue))
-                            }
-                        }
-
-                        Button(
-                            onClick = {
-                                uriHandler.safeOpenUri("https://coff.ee/rajkumarbhakta", context)
-                            },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = MaterialTheme.colorScheme.onPrimary,
-                                contentColor = MaterialTheme.colorScheme.primary
-                            )
-                        ) {
-                            Row (verticalAlignment = Alignment.CenterVertically){
-                                Icon(imageVector = Icons.Default.Coffee,"")
-                                Text(stringResource(R.string.buy_me_a_coffee))
-                            }
-                        }
+                        Text(stringResource(R.string.original_project_desc))
 
                     }
                 }
-            }
-
-            item(key="country") {
-                ChooseCountryItem(
-                    selectedCountry = selectedCountryEnum
-                ) { isChooseCountryDialogOpen = true }
             }
 
             item(key="lang") {
@@ -248,6 +175,15 @@ fun SettingsScreen(
                 }
             }
 
+            item(key="connected stores") {
+                TextWithArrow(
+                    text = stringResource(R.string.stores_title),
+                    subText = stringResource(R.string.stores_settings_desc),
+                    icon = Icons.Outlined.Link
+                ) {
+                    navController.navigate(Routes.Stores())
+                }
+            }
             item(key="notifications") {
                 TextWithArrow(
                     text = stringResource(R.string.notifications),
@@ -313,26 +249,6 @@ fun SettingsScreen(
                     icon = Icons.Default.History
                 ) {
                     viewModel.updateClassicUi(it)
-                }
-            }
-            item(key="nsfw content") {
-                TextWithSwitch(
-                    text = stringResource(R.string.nsfw_content),
-                    subText = stringResource(R.string.nsfw_content_desc),
-                    checked = isNsfw,
-                    icon = Icons.Default.Block
-                ) {
-                    viewModel.updateNsfwContentAllowance(it)
-                }
-            }
-
-            item(key="privacy policy") {
-                TextWithArrow(
-                    text = stringResource(R.string.privacy_policy),
-                    subText = stringResource(R.string.privacy_policy_desc),
-                    icon = Icons.Outlined.PrivacyTip
-                ) {
-                    uriHandler.safeOpenUri("https://sites.google.com/view/gdealz/home", context)
                 }
             }
             item(key="disclaimer") {
@@ -430,55 +346,6 @@ fun TextWithArrow(
     }
 }
 
-@Composable
-fun ChooseCountryItem(
-    modifier: Modifier = Modifier,
-    selectedCountry: Country,
-    onClick: () -> Unit
-) {
-    Row(
-        modifier = modifier.fillMaxWidth(),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(10.dp)
-    ) {
-        Icon(
-            imageVector = Icons.Default.Language,
-            "country",
-            modifier = Modifier
-                .align(Alignment.Top)
-                .padding(top = 8.dp)
-        )
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                stringResource(R.string.country),
-                style = MaterialTheme.typography.titleLarge,
-            )
-            Text(
-                stringResource(R.string.country_desc),
-                style = MaterialTheme.typography.labelSmall
-            )
-
-        }
-        Box(
-            modifier = Modifier
-                .clip(RoundedCornerShape(10.dp))
-                .border(
-                    width = 2.dp,
-                    color = MaterialTheme.colorScheme.primary,
-                    shape = RoundedCornerShape(10.dp)
-                )
-                .clickable {
-                    onClick()
-                }
-        ) {
-            Text(
-                "${selectedCountry.value} \uD83D\uDD3D",
-                modifier = Modifier.padding(8.dp)
-            )
-        }
-
-    }
-}
 
 @Composable
 fun LanguageItem(

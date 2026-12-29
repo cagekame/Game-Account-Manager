@@ -44,31 +44,7 @@ import androidx.compose.ui.window.Dialog
 import com.rkbapps.gdealz.R
 import com.rkbapps.gdealz.ui.theme.GroupedListGap
 import com.rkbapps.gdealz.ui.theme.GroupedListShapes
-import com.rkbapps.gdealz.util.Country
 import com.rkbapps.gdealz.util.appLanguages
-
-/** Pass a null [onDismiss] when a country is mandatory, as on first launch: there's no way out without one. */
-@Composable
-fun ChooseCountryDialogExpressive(
-    selectedCountry: Country,
-    onDismiss: (() -> Unit)?,
-    onSelect: (Country) -> Unit,
-) {
-    PickerDialog(
-        title = stringResource(R.string.choose_country),
-        searchPlaceholder = stringResource(R.string.search_country),
-        items = Country.entries,
-        initialSelection = selectedCountry,
-        itemKey = { it.key },
-        itemLabel = { it.value },
-        itemLeading = { it.flagEmoji() },
-        matchesQuery = { country, query ->
-            country.value.contains(query, ignoreCase = true) || country.key.contains(query, ignoreCase = true)
-        },
-        onDismiss = onDismiss,
-        onConfirm = onSelect,
-    )
-}
 
 @Composable
 fun LanguageSelectionDialogExpressive(
@@ -92,11 +68,6 @@ fun LanguageSelectionDialogExpressive(
         onDismiss = onDismiss,
         onConfirm = { onLanguageSelected(it.code) },
     )
-}
-
-/** Flag emoji are the two letters of the ISO country code, as regional indicator symbols. */
-private fun Country.flagEmoji(): String = key.uppercase().fold("") { flag, letter ->
-    flag + String(Character.toChars(0x1F1E6 + (letter - 'A')))
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

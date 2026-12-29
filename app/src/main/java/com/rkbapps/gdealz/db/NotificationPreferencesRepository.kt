@@ -3,6 +3,7 @@ package com.rkbapps.gdealz.db
 import androidx.datastore.preferences.core.Preferences
 import com.google.gson.Gson
 import com.rkbapps.gdealz.models.NotificationPreferences
+import com.rkbapps.gdealz.network.GiveawayTypes
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
@@ -33,9 +34,6 @@ class NotificationPreferencesRepository @Inject constructor(
     suspend fun setGiveawayEnabled(value: Boolean) =
         prefManager.saveBooleanPreference(PreferenceManager.IS_GIVEAWAY_NOTIFICATION_ENABLED, value)
 
-    suspend fun setPriceDropEnabled(value: Boolean) =
-        prefManager.saveBooleanPreference(PreferenceManager.IS_PRICE_DROP_NOTIFICATION_ENABLED, value)
-
     suspend fun setPlatforms(value: List<String>) =
         prefManager.saveStringPreference(PreferenceManager.NOTIFICATION_PLATFORMS, gson.toJson(value))
 
@@ -55,9 +53,9 @@ class NotificationPreferencesRepository @Inject constructor(
 
     private fun Preferences.toNotificationPreferences() = NotificationPreferences(
         giveawayEnabled = this[PreferenceManager.IS_GIVEAWAY_NOTIFICATION_ENABLED] ?: true,
-        priceDropEnabled = this[PreferenceManager.IS_PRICE_DROP_NOTIFICATION_ENABLED] ?: true,
         platforms = decodeList(this[PreferenceManager.NOTIFICATION_PLATFORMS]),
-        types = decodeList(this[PreferenceManager.NOTIFICATION_TYPES]),
+        // A type that is no longer offered must not be left as the only one allowed.
+        types = decodeList(this[PreferenceManager.NOTIFICATION_TYPES]).filter { it in GiveawayTypes.ALL },
         minWorth = this[PreferenceManager.NOTIFICATION_MIN_WORTH] ?: 0,
         quietHoursEnabled = this[PreferenceManager.IS_QUIET_HOURS_ENABLED] ?: false,
         quietHoursStart = this[PreferenceManager.QUIET_HOURS_START] ?: DEFAULT_QUIET_START,

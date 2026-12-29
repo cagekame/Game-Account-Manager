@@ -1,6 +1,7 @@
 package com.rkbapps.gdealz.ui.tab.free
 
 import com.rkbapps.gdealz.R
+import com.rkbapps.gdealz.connect.GiveawayFeed
 import com.rkbapps.gdealz.db.dao.GiveawaysDao
 import com.rkbapps.gdealz.models.Giveaway
 import com.rkbapps.gdealz.network.api.GamePowerApi
@@ -16,6 +17,7 @@ import javax.inject.Inject
 
 class FreeDealsRepository @Inject constructor(
     private val api: GamePowerApi,
+    private val feed: GiveawayFeed,
     private val giveawaysDao: GiveawaysDao,
     @ApplicationContext private val context: Context
 ) {
@@ -24,7 +26,7 @@ class FreeDealsRepository @Inject constructor(
     val giveawayState = _giveawaysState.asStateFlow()
 
 
-    suspend fun getFreeGames(platform: String = GiveawayPlatforms.PC) {
+    suspend fun getFreeGames() {
         _giveawaysState.value = UiState(isLoading = true)
         val data = try {
             giveawaysDao.getAllGiveaways()
@@ -35,33 +37,13 @@ class FreeDealsRepository @Inject constructor(
             _giveawaysState.value = UiState(data = data)
             return
         }
-        when (val response = safeApiCall { api.getGiveawayByFilter(platform = platform) }) {
-            is NetworkResponse.Error.HttpError -> {
-                _giveawaysState.value =
-                    UiState(error = context.getString(R.string.error_code_message, response.errorCode, response.error.localizedMessage))
-            }
-
-            NetworkResponse.Error.NetworkError -> {
-                _giveawaysState.value =
-                    UiState(error = context.getString(R.string.unable_to_connect))
-            }
-
-            NetworkResponse.Error.UnknownError -> {
-                _giveawaysState.value =
-                    UiState(error = context.getString(R.string.no_active_giveaways))
-            }
-
-            is NetworkResponse.Success<List<Giveaway>?> -> {
-                val data = response.value
-                if (data != null) {
-                    saveToDatabase(data)
-                    _giveawaysState.value = UiState(data = data)
-                } else {
-                    _giveawaysState.value =
-                        UiState(error = context.getString(R.string.no_active_giveaways))
-                }
-            }
+        val fetched = feed.fetch()
+        if (fetched == null) {
+            _giveawaysState.value = UiState(error = context.getString(R.string.unable_to_connect))
+            return
         }
+        saveToDatabase(fetched)
+        _giveawaysState.value = UiState(data = fetched)
     }
 
     suspend fun getFreeGamesByFilter(currentSelectedOption: Int) {

@@ -36,6 +36,7 @@ class NotificationWorker @AssistedInject constructor(
             // deliver everything that appeared while they were off.
             Log.d("NotificationWorker", "Priming seen giveaways")
             repository.primeSeenGiveaways()
+            repository.autoClaimSaved()
             return Result.success()
         }
 
@@ -63,7 +64,10 @@ class NotificationWorker @AssistedInject constructor(
         // get all the giveaways from the api and saved in the database
         val savedGiveaways = repository.getSavedGiveaways()
         if (savedGiveaways.data.isNullOrEmpty()) {
-            // If there are no saved giveaways, return failure
+            // Nothing to compare with yet. Save what is live now as the baseline, so the next run
+            // can tell what is new even if the Free tab is never opened.
+            repository.primeSeenGiveaways()
+            repository.autoClaimSaved()
             return Result.success()
         }
         val giveaways = repository.getGiveaways()
@@ -79,17 +83,17 @@ class NotificationWorker @AssistedInject constructor(
         // Get new giveaways by comparing API giveaways with saved giveaways
         val newGiveaways = repository.getNewGiveaways(apiGiveaways, savedGiveawaysList)
 
-        // If there are new giveaways, save them to the database and send notifications
+        // Saved before notifying, because the notification's Claim button looks the giveaway up.
+        repository.saveGiveaways(apiGiveaways)
+
         if (!newGiveaways.data.isNullOrEmpty()) {
-            // Only what the user asked to hear about is notified. The save below deliberately uses
+            // Only what the user asked to hear about is notified. The save above deliberately uses
             // the unfiltered list, since it is the baseline of what has already been seen.
             val toNotify = repository.filterForNotification(newGiveaways.data, prefs)
             repository.sendNotificationForNewGiveaways(context, newGiveaways = toNotify)
-            repository.saveGiveaways(apiGiveaways)
-            return Result.success()
-        } else {
-            return Result.success()
         }
+        repository.autoClaimSaved()
+        return Result.success()
     }
 
 

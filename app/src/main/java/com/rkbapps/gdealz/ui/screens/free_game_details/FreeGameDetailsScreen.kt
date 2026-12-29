@@ -17,8 +17,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalUriHandler
-import com.rkbapps.gdealz.util.safeOpenUri
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -37,7 +35,6 @@ fun FreeGameDetailsScreen(
     viewModel: FreeGameDetailsViewModel = hiltViewModel()
 ) {
     val giveaway by viewModel.giveaway.collectAsStateWithLifecycle()
-    val uriHandler = LocalUriHandler.current
     val context = LocalContext.current
 
     Scaffold(
@@ -59,25 +56,18 @@ fun FreeGameDetailsScreen(
         },
         bottomBar = {
             Button(
+                enabled = giveaway.data?.isClaimed == false,
                 modifier = Modifier
                     .padding(BottomAppBarDefaults.windowInsets.asPaddingValues())
                     .fillMaxWidth()
                     .padding(horizontal = 16.dp),
                 onClick = {
                     giveaway.data?.let { giveaway ->
-                        if (giveaway.isClaimed) {
-                            viewModel.markGiveawayAsUnClaimed(giveaway)
-                            navController.navigateUp()
-                        } else {
-                            viewModel.markGiveawayAsClaimed(giveaway)
-                            giveaway.openGiveawayUrl.let {
-                                uriHandler.safeOpenUri(it, context)
-                            }
-                        }
+                        viewModel.claim(context, giveaway)
                     }
                 }
             ) {
-                Text(if (giveaway.data?.isClaimed == true) stringResource(R.string.mark_as_unclaimed) else stringResource(R.string.grab_deal))
+                Text(if (giveaway.data?.isClaimed == true) stringResource(R.string.in_library) else stringResource(R.string.grab_deal))
             }
         }
     ) { innerPadding ->

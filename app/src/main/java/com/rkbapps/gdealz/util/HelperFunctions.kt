@@ -14,7 +14,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.paging.LOG_TAG
 import com.rkbapps.gdealz.models.Giveaway
 import java.time.LocalTime
 
@@ -107,18 +106,6 @@ fun Context.hasNetwork(): Boolean? {
     return isConnected
 }
 
-
-fun calculatePercentage(actualPrice: String, discountPrice: String): Int {
-    return try {
-        val normalPrice = if (discountPrice.isNotEmpty())actualPrice.toDouble()else 0.0
-        val salePrice = if (discountPrice.isNotEmpty())discountPrice.toDouble()else 0.0
-        val discount = ((salePrice * 100) / normalPrice)
-        (100-discount).toInt()
-    } catch (e: Exception) {
-        e.printStackTrace()
-        0
-    }
-}
 
 @Composable
 fun shimmerBrush(showShimmer: Boolean = true, targetValue:Float = 1000f): Brush {

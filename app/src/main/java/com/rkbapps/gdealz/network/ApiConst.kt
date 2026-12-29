@@ -1,26 +1,13 @@
 package com.rkbapps.gdealz.network
 
 import android.util.Log
-import com.rkbapps.gdealz.BuildConfig
 import java.text.SimpleDateFormat
 import java.util.Date
 import java.util.Locale
 
 object ApiConst {
-    const val CHEAP_SHARK_BASE_URL = "https://www.cheapshark.com/api/1.0/"
     const val BASE_URL_GAME_POWER = "https://www.gamerpower.com/api/"
-    private const val REDIRECT_URL = "https://www.cheapshark.com/redirect"
-    const val IMAGE_URL = "https://www.cheapshark.com"
-    const val  STEAM_URL = "https://store.steampowered.com/api/"
 
-    const val IS_THERE_ANY_DEAL_BASE_URL = "https://api.isthereanydeal.com"
-    const val IS_THERE_ANY_DEAL_API_KEY = BuildConfig.API_KEY
-
-    const val COUNTRY = "US"
-
-    fun redirect(dealId: String): String {
-        return "$REDIRECT_URL?dealID=$dealId"
-    }
     fun getFormattedDate(
         timestamp: Long?,
         format: String = "MMM dd, yyyy",
@@ -59,17 +46,6 @@ object ApiConst {
 }
 
 
-enum class ShortingOptions(val option: String) {
-    Rating(option = "DealRating"),
-    Title(option = "Title"),
-    Savings(option = "Savings"),
-    Price(option = "Price"),
-    Reviews(option = "Reviews"),
-    Release(option = "Release"),
-//    Store(option = "Store"),
-//    Recent(option = "Recent")
-}
-
 object GiveawayPlatforms {
     const val PC = "pc"
     const val STEAM = "steam"
@@ -94,7 +70,10 @@ object GiveawayPlatforms {
  * filters it out, so notifying about one would deep link to an item the Free tab never lists.
  */
 object GiveawayTypes {
-    val ALL = listOf("Game", "DLC", "Early Access")
+    val ALL = listOf("Game", "Early Access")
+
+    /** Never offered: it is of no use without the game it belongs to. */
+    const val DLC = "DLC"
 }
 
 /**
@@ -106,7 +85,7 @@ object GiveawayTypes {
 object GiveawayPlatformNames {
     val ALL = listOf(
         "PC", "Steam", "Epic Games Store", "GOG", "Ubisoft",
-        "Itch.io", "DRM-Free", "Battle.net", "Origin", "VR"
+        "Amazon Luna", "Itch.io", "DRM-Free", "Battle.net", "Origin", "VR"
     )
 }
 

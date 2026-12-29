@@ -5,8 +5,10 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.rkbapps.gdealz.BuildConfig
+import com.rkbapps.gdealz.connect.StoreConnections
 import com.rkbapps.gdealz.db.dao.StoreDao
 import com.rkbapps.gdealz.db.entity.Store
+import com.rkbapps.gdealz.navigation.Routes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -18,14 +20,19 @@ import kotlin.time.Duration.Companion.milliseconds
 @HiltViewModel
 class SplashScreenViewModel @Inject constructor(
     private val storeDao: StoreDao,
+    private val connections: StoreConnections,
 ) : ViewModel() {
 
     private val _isSuccess = mutableStateOf(false)
     val isSuccess: State<Boolean> = _isSuccess
+    /** Set before [isSuccess] turns true. */
+    var nextRoute: Routes = Routes.Main
+        private set
     val version = BuildConfig.VERSION_NAME
 
     init {
         viewModelScope.launch(Dispatchers.IO) {
+            if (!connections.isOnboardingDone()) nextRoute = Routes.Stores(isFirstRun = true)
             delay(2000.milliseconds)
             _isSuccess.value = true
         }

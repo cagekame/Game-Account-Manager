@@ -39,10 +39,8 @@ import com.rkbapps.gdealz.R
 @Composable
 fun MainScreen(navController: NavHostController){
     val navigationItems = remember { listOf(
-            BottomNavigationItem.Deals,
             BottomNavigationItem.Free,
-            BottomNavigationItem.Search,
-            BottomNavigationItem.Fav,
+            BottomNavigationItem.Library,
             BottomNavigationItem.Settings
         ) }
     val context = LocalContext.current

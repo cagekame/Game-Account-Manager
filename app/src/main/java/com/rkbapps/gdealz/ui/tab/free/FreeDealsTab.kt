@@ -1,7 +1,6 @@
 package com.rkbapps.gdealz.ui.tab.free
 
 
-import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -18,8 +17,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.pager.HorizontalPager
-import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -58,10 +55,8 @@ import com.rkbapps.gdealz.models.Giveaway
 import com.rkbapps.gdealz.navigation.Routes
 import com.rkbapps.gdealz.ui.composables.CommonButton
 import com.rkbapps.gdealz.ui.composables.CommonFilledIconButton
-import com.rkbapps.gdealz.ui.composables.CommonTabs
 import com.rkbapps.gdealz.ui.composables.CommonTopBar
 import com.rkbapps.gdealz.ui.composables.ErrorScreen
-import com.rkbapps.gdealz.ui.tab.deals.composables.filterOptionsMap
 import com.rkbapps.gdealz.ui.tab.free.composables.FilterBottomSheet
 import com.rkbapps.gdealz.util.getStatusFromEndDate
 import com.rkbapps.gdealz.util.shimmerBrush
@@ -74,16 +69,10 @@ fun FreeDealsTab(
     viewModel: FreeDealsViewModel = hiltViewModel()
 ) {
 
-    val options = listOf(
-        stringResource(R.string.un_claimed),
-        stringResource(R.string.claimed)
-    )
-
     val stores by viewModel.stores.collectAsStateWithLifecycle()
     val types by viewModel.types.collectAsStateWithLifecycle()
     val giveaways = viewModel.giveaways.collectAsStateWithLifecycle()
     val unClaimedGiveaway = viewModel.unClaimedGiveaway.collectAsStateWithLifecycle()
-    val claimedGiveaway = viewModel.claimedGiveaway.collectAsStateWithLifecycle()
     val giveawayState = viewModel.giveawayState.collectAsStateWithLifecycle()
 
     val appliedFilter by viewModel.filter.collectAsStateWithLifecycle()
@@ -91,34 +80,27 @@ fun FreeDealsTab(
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     val showBottomSheet = remember { mutableStateOf(false) }
 
-    val pagerState = rememberPagerState(
-        initialPage = 0
-    ) { options.count() }
     val scope = rememberCoroutineScope()
 
     Scaffold(
         topBar = { CommonTopBar(title = stringResource(R.string.free_title), actions = {
-            AnimatedVisibility(
-                visible = pagerState.currentPage == 0
+            Row(
+                horizontalArrangement = Arrangement.spacedBy(10.dp),
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Row(
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    if (appliedFilter!= FreeDealsFilter()){
-                        CommonButton(
-                            onClick = {
-                                viewModel.clearFilter()
-                            }
-                        ) {
-                            Text(text = stringResource(R.string.clear_filter))
+                if (appliedFilter!= FreeDealsFilter()){
+                    CommonButton(
+                        onClick = {
+                            viewModel.clearFilter()
                         }
-                    }
-                    CommonFilledIconButton(
-                        icon = ImageVector.vectorResource(R.drawable.filter)
                     ) {
-                        showBottomSheet.value = true
+                        Text(text = stringResource(R.string.clear_filter))
                     }
+                }
+                CommonFilledIconButton(
+                    icon = ImageVector.vectorResource(R.drawable.filter)
+                ) {
+                    showBottomSheet.value = true
                 }
             }
         }) },
@@ -169,30 +151,6 @@ fun FreeDealsTab(
                 )
         ) {
 
-            if (!giveawayState.value.isLoading && giveawayState.value.error==null){
-                Row (
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 16.dp, vertical = 10.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ){
-                    options.forEachIndexed { index, name ->
-                        CommonTabs(title = name, isSelected = pagerState.currentPage == index) {
-                            scope.launch {
-                                pagerState.animateScrollToPage(index)
-                                if (pagerState.currentPage == 1 && showBottomSheet.value){
-                                    scope.launch { sheetState.hide() }.invokeOnCompletion {
-                                        if (!sheetState.isVisible) {
-                                            showBottomSheet.value = false
-                                        }
-                                    }
-                                }
-                            }
-                        }
-                    }
-                }
-            }
-
             Spacer(modifier = Modifier.height(10.dp))
 
             Column(
@@ -217,52 +175,22 @@ fun FreeDealsTab(
 
                     giveaways.value.isNotEmpty() -> {
 
-                        HorizontalPager(
-                            state = pagerState
-                        ) {currentPage->
-                            LazyColumn(
-                                modifier = Modifier.fillMaxSize(),
-                                verticalArrangement = Arrangement.spacedBy(10.dp),
-                            ) {
-                                when(currentPage){
-                                    0->{
-                                        if (unClaimedGiveaway.value.isEmpty()) {
-                                            item { ErrorScreen(stringResource(R.string.no_active_giveaways)) }
-                                        }
-                                        items(
-                                            unClaimedGiveaway.value,
-                                            key = { it.id }
-                                        ) {
-                                            FreeGameItems(it) {
-                                                //val giveaway = viewModel.getGiveawayJson(it)
-                                                navController.navigate(Routes.FreeGameDetails(it.id))
-                                            }
-                                        }
-                                    }
-                                    1->{
-                                        if (claimedGiveaway.value.isEmpty()) {
-                                            item { ErrorScreen(stringResource(R.string.nothing_claimed_yet)) }
-                                        }
-                                        items(
-                                            claimedGiveaway.value,
-                                            key = { it.id }
-                                        ) {
-                                            FreeGameItems(it) {
-//                                                val giveaway = viewModel.getGiveawayJson(it)
-                                                navController.navigate(Routes.FreeGameDetails(it.id))
-                                            }
-                                        }
-                                    }
-                                }
-
-
-                                item {
-                                    Spacer(modifier = Modifier.height(10.dp))
+                        LazyColumn(
+                            modifier = Modifier.fillMaxSize(),
+                            verticalArrangement = Arrangement.spacedBy(10.dp),
+                        ) {
+                            if (unClaimedGiveaway.value.isEmpty()) {
+                                item { ErrorScreen(stringResource(R.string.no_active_giveaways)) }
+                            }
+                            items(unClaimedGiveaway.value, key = { it.id }) {
+                                FreeGameItems(it) {
+                                    navController.navigate(Routes.FreeGameDetails(it.id))
                                 }
                             }
+                            item {
+                                Spacer(modifier = Modifier.height(10.dp))
+                            }
                         }
-
-
                     }
 
                     else -> {
