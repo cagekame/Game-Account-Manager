@@ -21,6 +21,8 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BugReport
+import androidx.compose.material.icons.filled.Lightbulb
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.filled.BrightnessAuto
 import androidx.compose.material.icons.filled.DarkMode
@@ -249,6 +251,24 @@ fun SettingsScreen(
                     icon = Icons.Default.History
                 ) {
                     viewModel.updateClassicUi(it)
+                }
+            }
+            item(key="report bug") {
+                TextWithArrow(
+                    text = stringResource(R.string.report_bug),
+                    subText = stringResource(R.string.report_bug_desc),
+                    icon = Icons.Default.BugReport
+                ) {
+                    uriHandler.safeOpenUri(FeedbackLinks.bug(viewModel.appVersion), context)
+                }
+            }
+            item(key="suggest feature") {
+                TextWithArrow(
+                    text = stringResource(R.string.suggest_feature),
+                    subText = stringResource(R.string.suggest_feature_desc),
+                    icon = Icons.Default.Lightbulb
+                ) {
+                    uriHandler.safeOpenUri(FeedbackLinks.FEATURE, context)
                 }
             }
             item(key="disclaimer") {

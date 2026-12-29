@@ -1,0 +1,15 @@
+name: Suggest a feature / Proponi una funzione
+description: An idea to improve the app / Un'idea per migliorare l'app
+labels: [enhancement]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Italian. This page is public. / Scrivi in italiano o in inglese. Questa pagina è pubblica.
+  - type: textarea
+    id: idea
+    attributes:
+      label: What would you like? / Cosa vorresti?
+      description: And what would it help you do? / E a cosa ti servirebbe?
+    validations:
+      required: true

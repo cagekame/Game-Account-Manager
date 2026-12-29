@@ -1,74 +1,89 @@
-# 🎮 PC Game Deals Tracker (Android)
+# Game Account Manager
 
-An **ad-free, open-source Android app** to help gamers discover the best **PC game deals** and *
-*free game giveaways** across popular stores like **Steam**, **Epic Games Store**, **GOG**, *
-*Fanatical**, and more.
+An Android app that finds free PC games on the stores you use, tells you about them and helps you claim them.
 
----
+*[Leggi in italiano](#in-italiano)*
 
-## ✨ Features
+## What it does
 
-✅ Track daily deals and discounts from top PC game stores  
-✅ Get notified about **free games** and giveaways  
-✅ Filter deals by:
+- **Finds free games** on Steam, Epic Games Store, GOG, Amazon Luna and Ubisoft. Keys and giveaways from other sites are left out.
+- **Notifies you** when a new one appears, with a choice of stores, content types and quiet hours.
+- **Skips what you already own.** It reads your Steam, GOG and Epic libraries and does not suggest a game you have on any of them.
+- **Searches your games**, so you can see which account has them.
+- **Keeps DLC out of the way** unless you turn it on.
 
-- Store (Steam, Epic, etc.)
-- Price range
-- Discount percentage
-- Sort by price, popularity, or discount
+| Store | Sign-in | How a game is claimed | Reads your library |
+|---|---|---|---|
+| Steam | Yes | By the app, automatically if you want | Yes |
+| GOG | Yes | By the app, automatically if you want | Yes |
+| Epic Games Store | Yes | The app opens the order, you confirm | Yes |
+| Amazon Luna | Yes, needs Prime | The app opens the game's page, you confirm | No |
+| Ubisoft | No | Opens in your browser | No |
 
-✅ Save favorite deals to your watchlist  
-✅ Mark giveaways as **claimed/unclaimed** and separate them in your list  
-✅ Rich game details, including:
+The app is young. Reading the libraries and claiming on Epic have been tried on a real phone; claiming on the other stores still needs more testing.
 
-- Game description / about the game
-- Game screenshots
-- PC requirements
+## Your data
 
-✅ Clean, simple, **ad-free** experience  
-✅ Supports devices running **Android SDK 21 (Lollipop)** and above
+- You sign in on each store's own page. The app does not read or store your passwords.
+- Sign-ins and the list of your games stay on your phone and are left out of backups.
+- There is no server, no account to create, no ads and no tracking. The app talks directly to the stores and to [GamerPower](https://www.gamerpower.com), which have their own privacy policies.
 
----
+## Bugs and ideas
 
-## 📥 Download
+[Report a bug](https://github.com/cagekame/Game-Account-Manager/issues/new?template=bug.yml) or [suggest a feature](https://github.com/cagekame/Game-Account-Manager/issues/new?template=feature.yml), in English or Italian. Issues are public: do not include passwords, emails or order numbers.
 
-📱 **[Play Store](https://play.google.com/store/apps/details?id=com.rkbapps.gdealz)**
+## Build it
 
-💻 **[Source code](https://github.com/Rajkumarbhakta/GDealz)**
-
----
-
-## 📷 Screenshots
-
-|                         Deals                         | Filters                                           | Free Games                                           |
-|:-----------------------------------------------------:|---------------------------------------------------|------------------------------------------------------|
-| <img height="500" src="screenshots\fresh_deals.png"/> | <img height="500" src="screenshots\filters.png"/> | <img height="500" src="screenshots\free_games.png"/> |
-
-|                      Game Details                      | Fav Deals                                           | Customization                                      |
-|:------------------------------------------------------:|-----------------------------------------------------|----------------------------------------------------|
-| <img height="500" src="screenshots\game_details.png"/> | <img height="500" src="screenshots\favourite.png"/> | <img height="500" src="screenshots\settings.png"/> |
-
-## 🔧 Building from Source
-
-1️⃣ Clone the repo:
+There is no ready-made download yet. You need JDK 21 and the Android SDK; no API key is required. The app runs on Android 7.0 and later.
 
 ```bash
-https://github.com/Rajkumarbhakta/GDealz.git
+git clone https://github.com/cagekame/Game-Account-Manager.git
+cd Game-Account-Manager
+./gradlew :app:assembleDebug
 ```
 
-2️⃣ Open the project in Android Studio (Giraffe or newer recommended)
-3️⃣ Build & run on your device or emulator.
+## Credits and license
 
-## 💡 Contributing
+This is a modified version of [GDealz](https://github.com/Rajkumarbhakta/GDealz) by Rajkumarbhakta, changed since December 2026: deals, search and price tracking were removed; store sign-in, libraries and claiming were added.
 
-* Contributions are welcome! Feel free to:
-* Open issues (bugs, feature requests)
-* Submit pull requests
-* Suggest ideas
-* Please check out the [issues](https://github.com/Rajkumarbhakta/GDealz/issues) page or start a
-  discussion!
+Released under the [GNU General Public License v3.0](LICENSE), like the original.
 
-## 📃 License
+Not affiliated with Valve, Epic Games, GOG, Amazon, Ubisoft or GamerPower. Names and trademarks belong to their owners.
 
-This project is licensed under the GNU General Public License v3.0 — see
-the [LICENSE](https://github.com/Rajkumarbhakta/GDealz/blob/master/LICENSE) file for details.
+---
+
+## In italiano
+
+Un'app Android che trova i giochi PC gratis sugli store che usi, ti avvisa e ti aiuta a riscattarli.
+
+### Cosa fa
+
+- **Trova i giochi gratis** su Steam, Epic Games Store, GOG, Amazon Luna e Ubisoft. Codici e omaggi di altri siti sono esclusi.
+- **Ti avvisa** quando ne esce uno nuovo: scegli tu store, tipi di contenuto e ore silenziose.
+- **Salta quelli che hai già.** Legge le tue librerie Steam, GOG ed Epic e non ti propone un gioco che possiedi su una di queste.
+- **Cerca tra i tuoi giochi** e ti dice su quale account li hai.
+- **Tiene da parte i DLC**, a meno che tu non li attivi.
+
+| Store | Accesso | Come si riscatta | Legge la libreria |
+|---|---|---|---|
+| Steam | Sì | Lo fa l'app, in automatico se vuoi | Sì |
+| GOG | Sì | Lo fa l'app, in automatico se vuoi | Sì |
+| Epic Games Store | Sì | L'app apre l'ordine, confermi tu | Sì |
+| Amazon Luna | Sì, serve Prime | L'app apre la pagina del gioco, confermi tu | No |
+| Ubisoft | No | Si apre nel browser | No |
+
+L'app è giovane. La lettura delle librerie e il riscatto su Epic sono stati provati su un telefono vero; il riscatto sugli altri store va ancora provato meglio.
+
+### I tuoi dati
+
+- Accedi sulla pagina ufficiale di ogni store. L'app non legge e non salva le password.
+- Gli accessi e l'elenco dei tuoi giochi restano sul telefono e sono esclusi dai backup.
+- Non ci sono server, account da creare, pubblicità o tracciamento. L'app comunica direttamente con gli store e con [GamerPower](https://www.gamerpower.com), che hanno le loro informative sulla privacy.
+
+### Bug e idee
+
+[Segnala un bug](https://github.com/cagekame/Game-Account-Manager/issues/new?template=bug.yml) o [proponi una funzione](https://github.com/cagekame/Game-Account-Manager/issues/new?template=feature.yml), in italiano o in inglese. Le segnalazioni sono pubbliche: non inserire password, email o numeri d'ordine.
+
+### Crediti e licenza
+
+È una versione modificata di [GDealz](https://github.com/Rajkumarbhakta/GDealz) di Rajkumarbhakta, distribuita con la stessa licenza, la [GNU GPL v3.0](LICENSE). Non è affiliata agli store citati né a GamerPower.

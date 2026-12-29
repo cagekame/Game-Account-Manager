@@ -25,7 +25,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.automirrored.rounded.OpenInNew
 import androidx.compose.material.icons.outlined.Info
+import androidx.compose.material.icons.rounded.BugReport
 import androidx.compose.material.icons.rounded.CardGiftcard
+import androidx.compose.material.icons.rounded.Lightbulb
 import androidx.compose.material.icons.rounded.Check
 import androidx.compose.material.icons.rounded.Code
 import androidx.compose.material.icons.rounded.DarkMode
@@ -212,6 +214,20 @@ fun SettingsScreenExpressive(
     )
 
     val support = listOf(
+        SettingsRow(
+            key = "report_bug",
+            icon = Icons.Rounded.BugReport,
+            title = stringResource(R.string.report_bug),
+            summary = stringResource(R.string.report_bug_desc),
+            action = RowAction.Link { uriHandler.safeOpenUri(FeedbackLinks.bug(viewModel.appVersion), context) }
+        ),
+        SettingsRow(
+            key = "suggest_feature",
+            icon = Icons.Rounded.Lightbulb,
+            title = stringResource(R.string.suggest_feature),
+            summary = stringResource(R.string.suggest_feature_desc),
+            action = RowAction.Link { uriHandler.safeOpenUri(FeedbackLinks.FEATURE, context) }
+        ),
         SettingsRow(
             key = "source",
             icon = Icons.Rounded.Code,

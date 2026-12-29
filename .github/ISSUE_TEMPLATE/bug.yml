@@ -1,0 +1,30 @@
+name: Report a bug / Segnala un bug
+description: Something does not work / Qualcosa non funziona
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Write in English or Italian. This page is public: do not include passwords, emails or order numbers.
+
+        Scrivi in italiano o in inglese. Questa pagina è pubblica: non inserire password, email o numeri d'ordine.
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened? / Cosa è successo?
+      description: What you did, what you expected and what you saw. / Cosa hai fatto, cosa ti aspettavi e cosa hai visto.
+    validations:
+      required: true
+  - type: dropdown
+    id: store
+    attributes:
+      label: Store
+      options: [None / Nessuno, Steam, Epic Games Store, GOG, Amazon Luna, Ubisoft]
+  - type: input
+    id: version
+    attributes:
+      label: App version / Versione dell'app
+  - type: input
+    id: device
+    attributes:
+      label: Phone and Android version / Telefono e versione di Android

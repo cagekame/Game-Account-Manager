@@ -58,6 +58,10 @@
     <string name="privacy_policy">Informativa sulla privacy</string>
     <string name="privacy_policy_desc">Leggi l\'informativa sulla privacy</string>
     <string name="disclaimer">Le informazioni sui giochi gratis provengono da GamerPower e dagli store. Game Account Manager non garantisce che siano accurate, disponibili o complete.\n\nI tuoi dati restano su questo telefono: l\'app non ha un server proprio e non raccoglie nulla. Comunica direttamente con GamerPower e con gli store, che applicano le loro informative sulla privacy.</string>
+    <string name="report_bug">Segnala un bug</string>
+    <string name="report_bug_desc">Apre un modulo su GitHub, serve un account</string>
+    <string name="suggest_feature">Proponi una funzione</string>
+    <string name="suggest_feature_desc">Scrivi su GitHub cosa vorresti nell\'app</string>
     <string name="original_project">Progetto originale</string>
     <string name="original_project_desc">Basata su GDealz di Rajkumarbhakta, licenza GPL-3.0</string>
     <string name="country">Paese</string>
@@ -290,7 +294,7 @@
     <string name="send_test_notification">Invia una notifica di prova</string>
     <string name="send_test_notification_desc">Controlla che gli avvisi arrivino su questo telefono</string>
     <string name="system_notification_settings">Impostazioni notifiche di sistema</string>
-    <string name="system_notification_settings_desc">Silenzia le singole categorie dalle impostazioni di Android</string>
+    <string name="system_notification_settings_desc">Cambia suono e avvisi a comparsa dalle impostazioni di Android</string>
     <string name="all_selected">Tutti</string>
     <string name="select_all">Seleziona tutto</string>
     <string name="clear_selection">Deseleziona</string>
