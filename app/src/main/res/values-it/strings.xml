@@ -386,4 +386,8 @@
         <item>Nov</item>
         <item>Dic</item>
     </string-array>
+    <string name="not_interested">Non mi interessa</string>
+    <string name="show_again">Mostra di nuovo</string>
+    <string name="hidden_games">Nascosti</string>
+    <string name="game_hidden">%1$s non ti verrà più proposto</string>
 </resources>

@@ -30,6 +30,10 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHost
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBar
@@ -38,6 +42,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -67,6 +72,7 @@ import com.rkbapps.gdealz.ui.theme.PriceTextStyles
 import com.rkbapps.gdealz.ui.theme.extendedColors
 import com.rkbapps.gdealz.util.toPlatformList
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 import java.text.SimpleDateFormat
 import java.util.Locale
 import kotlin.time.Duration.Companion.minutes
@@ -82,6 +88,7 @@ fun FreeDealsTabExpressive(
     navController: NavHostController,
     viewModel: FreeDealsViewModel = hiltViewModel()
 ) {
+    val hasHidden by viewModel.hasHidden.collectAsStateWithLifecycle()
     val hasDlc by viewModel.hasDlc.collectAsStateWithLifecycle()
     val unclaimed by viewModel.unClaimedGiveaway.collectAsStateWithLifecycle()
     val giveawayState by viewModel.giveawayState.collectAsStateWithLifecycle()
@@ -91,7 +98,24 @@ fun FreeDealsTabExpressive(
     val now = rememberNow()
 
     val openDetails: (Giveaway) -> Unit = { navController.navigate(Routes.FreeGameDetails(it.id)) }
+    val snackbar = remember { SnackbarHostState() }
+    val scope = rememberCoroutineScope()
+    // In the list of hidden games the same gesture brings one back.
+    val toggleHidden: (Giveaway) -> Unit = { giveaway ->
+        val hide = !appliedFilter.showHidden
+        viewModel.setHidden(giveaway, hide)
+        if (hide) scope.launch {
+            snackbar.currentSnackbarData?.dismiss()
+            val result = snackbar.showSnackbar(
+                message = context.getString(R.string.game_hidden, giveaway.title),
+                actionLabel = context.getString(R.string.undo),
+                duration = SnackbarDuration.Short
+            )
+            if (result == SnackbarResult.ActionPerformed) viewModel.setHidden(giveaway, false)
+        }
+    }
     Scaffold(
+        snackbarHost = { SnackbarHost(snackbar) },
         topBar = {
             TopAppBar(
                 title = {
@@ -134,6 +158,13 @@ fun FreeDealsTabExpressive(
                         onClick = viewModel::toggleDlc
                     )
                 }
+                if (hasHidden) {
+                    SelectableChip(
+                        label = stringResource(R.string.hidden_games),
+                        selected = appliedFilter.showHidden,
+                        onClick = viewModel::toggleHidden
+                    )
+                }
             }
 
             when {
@@ -157,7 +188,8 @@ fun FreeDealsTabExpressive(
                         giveaways = unclaimed,
                         now = now,
                         onOpen = openDetails,
-                        onClaim = { viewModel.claim(context, it) }
+                        onClaim = { viewModel.claim(context, it) },
+                        onLongPress = toggleHidden
                     )
                 }
             }
@@ -231,6 +263,7 @@ private fun LazyListScope.unclaimedItems(
     now: Long,
     onOpen: (Giveaway) -> Unit,
     onClaim: (Giveaway) -> Unit,
+    onLongPress: (Giveaway) -> Unit,
 ) {
     if (giveaways.isEmpty()) {
         item(key = "empty") { ErrorScreen(stringResource(R.string.no_active_giveaways)) }
@@ -244,6 +277,7 @@ private fun LazyListScope.unclaimedItems(
             shape = if (giveaways.size == 1) MaterialTheme.shapes.extraLarge else FeaturedShape,
             onOpen = { onOpen(featured) },
             onClaim = { onClaim(featured) },
+            onLongPress = { onLongPress(featured) },
             modifier = Modifier.animateItem()
         )
     }
@@ -254,6 +288,7 @@ private fun LazyListScope.unclaimedItems(
             giveaway = giveaway,
             shape = GroupedListShapes.forIndex(index + 1, rest.size + 1),
             onClick = { onOpen(giveaway) },
+            onLongClick = { onLongPress(giveaway) },
             trailing = {
                 parseApiDate(giveaway.endDate)?.let { end ->
                     Text(
@@ -275,6 +310,7 @@ private fun FeaturedGiveaway(
     shape: Shape,
     onOpen: () -> Unit,
     onClaim: () -> Unit,
+    onLongPress: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
     val gift = MaterialTheme.extendedColors
@@ -283,10 +319,12 @@ private fun FeaturedGiveaway(
     val store = giveaway.storeName()
 
     Surface(
-        onClick = onOpen,
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainer,
-        modifier = modifier.fillMaxWidth()
+        modifier = modifier
+            .fillMaxWidth()
+            .clip(shape)
+            .combinedClickable(onClick = onOpen, onLongClick = onLongPress)
     ) {
         Column {
             Box {

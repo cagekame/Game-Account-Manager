@@ -75,6 +75,7 @@ fun FreeDealsTab(
     val giveawayState = viewModel.giveawayState.collectAsStateWithLifecycle()
 
     val appliedFilter by viewModel.filter.collectAsStateWithLifecycle()
+    val hasHidden by viewModel.hasHidden.collectAsStateWithLifecycle()
 
     val sheetState = rememberBottomSheetState(initialValue = SheetValue.Hidden)
     val showBottomSheet = remember { mutableStateOf(false) }
@@ -87,6 +88,12 @@ fun FreeDealsTab(
                 horizontalArrangement = Arrangement.spacedBy(10.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
+                // "Clear filter" leads back.
+                if (hasHidden && !appliedFilter.showHidden) {
+                    CommonButton(onClick = { viewModel.toggleHidden() }) {
+                        Text(text = stringResource(R.string.hidden_games))
+                    }
+                }
                 if (appliedFilter!= FreeDealsFilter()){
                     CommonButton(
                         onClick = {

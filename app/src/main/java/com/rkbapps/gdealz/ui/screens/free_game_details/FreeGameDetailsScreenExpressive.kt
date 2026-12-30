@@ -90,6 +90,7 @@ fun FreeGameDetailsScreenExpressive(
     viewModel: FreeGameDetailsViewModel = hiltViewModel()
 ) {
     val state by viewModel.giveaway.collectAsStateWithLifecycle()
+    val isHidden by viewModel.isHidden.collectAsStateWithLifecycle()
     val giveaway = state.data
     val colors = MaterialTheme.colorScheme
 
@@ -200,6 +201,8 @@ fun FreeGameDetailsScreenExpressive(
                 claimed = giveaway.isClaimed,
                 hasEnded = hasEnded,
                 onClaim = { viewModel.claim(context, giveaway) },
+                hidden = isHidden,
+                onToggleHidden = { viewModel.setHidden(giveaway, !isHidden) { navController.navigateUp() } },
             )
         }
     }
@@ -423,6 +426,8 @@ private fun ClaimActions(
     claimed: Boolean,
     hasEnded: Boolean,
     onClaim: () -> Unit,
+    hidden: Boolean,
+    onToggleHidden: () -> Unit,
 ) {
     val extended = MaterialTheme.extendedColors
     val colors = MaterialTheme.colorScheme
@@ -471,6 +476,11 @@ private fun ClaimActions(
                         .padding(start = 8.dp)
                         .size(18.dp)
                 )
+            }
+            if (!claimed) {
+                TextButton(onClick = onToggleHidden, modifier = Modifier.fillMaxWidth()) {
+                    Text(stringResource(if (hidden) R.string.show_again else R.string.not_interested))
+                }
             }
         }
     }

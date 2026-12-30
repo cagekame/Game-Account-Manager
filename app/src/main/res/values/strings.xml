@@ -382,4 +382,8 @@
     <string name="claim_sign_in">Your %1$s session has ended. Tap to sign in again</string>
     <string name="claim_needs_you">%1$s needs you to finish. Tap to open the page</string>
     <string name="claim_confirm_question">Did you claim this game?</string>
+    <string name="not_interested">Not interested</string>
+    <string name="show_again">Show again</string>
+    <string name="hidden_games">Hidden</string>
+    <string name="game_hidden">%1$s will not be suggested again</string>
 </resources>

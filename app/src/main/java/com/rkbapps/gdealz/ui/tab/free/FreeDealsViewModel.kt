@@ -5,7 +5,9 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.google.gson.Gson
 import com.rkbapps.gdealz.connect.GiveawayClaimer
+import com.rkbapps.gdealz.connect.HiddenGames
 import com.rkbapps.gdealz.connect.StoreLibrary
+import com.rkbapps.gdealz.connect.isHidden
 import com.rkbapps.gdealz.connect.isOwned
 import com.rkbapps.gdealz.connect.isUsableWith
 import com.rkbapps.gdealz.db.NotificationPreferencesRepository
@@ -37,6 +39,7 @@ class FreeDealsViewModel @Inject constructor(
     private val claimer: GiveawayClaimer,
     private val preferences: PreferenceManager,
     private val notificationPreferences: NotificationPreferencesRepository,
+    private val hiddenGames: HiddenGames,
     library: StoreLibrary,
 ) : ViewModel() {
 
@@ -52,23 +55,27 @@ class FreeDealsViewModel @Inject constructor(
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList())
 
     // A game the user already has, on any connected store, is not offered again; DLC only for games they have.
-    private val allUnclaimed = giveawaysDao.getGiveawaysByClaimed(false).combine(library.games) { items, games ->
+    private val offered = giveawaysDao.getGiveawaysByClaimed(false).combine(library.games) { items, games ->
         val ownedKeys = games.map { it.matchKey }.toSet()
         items.filter { !it.isOwned(ownedKeys) && it.isUsableWith(games) }
-    }.stateIn(
-        viewModelScope,
-        SharingStarted.WhileSubscribed(5000),
-        emptyList()
-    )
+    }
+
+    /** The offers to list, then the ones the user hid. */
+    private val split = offered.combine(hiddenGames.keys) { items, hiddenKeys ->
+        items.partition { !it.isHidden(hiddenKeys) }
+    }.stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptyList<Giveaway>() to emptyList())
+
+    val hasHidden = split.map { (_, hidden) -> hidden.isNotEmpty() }
+        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
     /** All of them, even with nothing to show today: the choice also holds for later offers. */
     val stores = GiveawayPlatformNames.ALL
 
-    val hasDlc = allUnclaimed.map { items -> items.any { it.isDlc } }
+    val hasDlc = split.map { (listed, _) -> listed.any { it.isDlc } }
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), false)
 
-    val unClaimedGiveaway = allUnclaimed.combine(_filter){ items, filter ->
-        items.visibleWith(filter)
+    val unClaimedGiveaway = split.combine(_filter){ (listed, hidden), filter ->
+        if (filter.showHidden) hidden.visibleWith(filter.copy(showDlc = true)) else listed.visibleWith(filter)
     }.stateIn(
         viewModelScope,
         SharingStarted.WhileSubscribed(5000),
@@ -90,6 +97,10 @@ class FreeDealsViewModel @Inject constructor(
         viewModelScope.launch {
             notificationPreferences.preferences.map { it.includesDlc }.distinctUntilChanged()
                 .collect { chosen -> _filter.update { it.copy(showDlc = chosen) } }
+        }
+        // With the last one brought back there is nothing left to look at there.
+        viewModelScope.launch {
+            hasHidden.collect { if (!it) _filter.update { filter -> filter.copy(showHidden = false) } }
         }
         viewModelScope.launch {
             repository.getFreeGames()
@@ -117,6 +128,12 @@ class FreeDealsViewModel @Inject constructor(
     fun showAllStores() = _filter.update { it.copy(stores = emptyList()) }
 
     fun toggleDlc() = _filter.update { it.copy(showDlc = !it.showDlc) }
+
+    fun toggleHidden() = _filter.update { it.copy(showHidden = !it.showHidden) }
+
+    fun setHidden(giveaway: Giveaway, hidden: Boolean) {
+        viewModelScope.launch { hiddenGames.setHidden(giveaway, hidden) }
+    }
 
     fun clearFilter(){
         _filter.value = FreeDealsFilter()

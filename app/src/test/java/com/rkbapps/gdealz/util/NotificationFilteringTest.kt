@@ -7,7 +7,9 @@ import com.rkbapps.gdealz.models.visibleWith
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
+import com.rkbapps.gdealz.connect.HiddenGames
 import com.rkbapps.gdealz.connect.StoreParsers
+import com.rkbapps.gdealz.connect.isHidden
 import com.rkbapps.gdealz.connect.isOwned
 import com.rkbapps.gdealz.connect.isUsableWith
 import com.rkbapps.gdealz.db.entity.OwnedGame
@@ -145,6 +147,16 @@ class NotificationFilteringTest {
         assertFalse(dlc.isUsableWith(owned("STEAM", "Train Sim World")))
         assertFalse(dlc.isUsableWith(emptyList()))
         assertTrue(giveaway(type = "Game").isUsableWith(emptyList()))
+    }
+
+    @Test
+    fun `a hidden game stays hidden on every store, and only that one`() {
+        val epic = giveaway().copy(title = "Alien: Isolation")
+        val hidden = HiddenGames.decode(HiddenGames.encode(setOf(StoreParsers.matchKey(epic.title), "calico")))
+        assertTrue(epic.isHidden(hidden))
+        assertTrue(epic.copy(id = 2, title = "Alien: Isolation (Steam) Giveaway").isHidden(hidden))
+        assertFalse(epic.copy(title = "Alien: Isolation 2").isHidden(hidden))
+        assertFalse(epic.isHidden(HiddenGames.decode("")))
     }
 
     @Test

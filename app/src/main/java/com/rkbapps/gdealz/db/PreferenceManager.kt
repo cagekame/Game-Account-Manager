@@ -33,6 +33,7 @@ class PreferenceManager @Inject constructor(
         val FAV_STORE_IDS = stringPreferencesKey("fav_store_ids")
         val RECENT_SEARCHES = stringPreferencesKey("recent_searches")
         val FOLLOWED_LINKS = stringPreferencesKey("followed_links")
+        val HIDDEN_GAMES = stringPreferencesKey("hidden_games")
         val HOME_STORES = stringPreferencesKey("home_stores")
         val IS_CLASSIC_UI = booleanPreferencesKey("is_classic_ui")
         val ACCENT_COLOR = stringPreferencesKey("accent_color")

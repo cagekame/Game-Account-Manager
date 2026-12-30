@@ -24,6 +24,7 @@ class GiveawayClaimer @Inject constructor(
     private val dao: GiveawaysDao,
     private val notifier: ClaimNotifier,
     private val library: StoreLibrary,
+    private val hiddenGames: HiddenGames,
 ) {
 
     private val mutex = Mutex()
@@ -44,7 +45,8 @@ class GiveawayClaimer @Inject constructor(
     suspend fun autoClaim(giveaways: List<Giveaway>) {
         if (!connections.isAutoClaimEnabled()) return
         val ownedKeys = library.ownedKeys.first()
-        giveaways.filter { !it.isClaimed && !it.isDlc && !it.isOwned(ownedKeys) }.forEach { giveaway ->
+        val hiddenKeys = hiddenGames.keys.first()
+        giveaways.filter { !it.isClaimed && !it.isDlc && !it.isOwned(ownedKeys) && !it.isHidden(hiddenKeys) }.forEach { giveaway ->
             if (canClaimDirectly(giveaway) && giveaway.id !in connections.attemptedClaims()) {
                 claim(giveaway)
             }

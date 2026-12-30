@@ -19,7 +19,9 @@ import com.rkbapps.gdealz.R
 import com.rkbapps.gdealz.activity.MainActivity
 import com.rkbapps.gdealz.connect.GiveawayClaimer
 import com.rkbapps.gdealz.connect.GiveawayFeed
+import com.rkbapps.gdealz.connect.HiddenGames
 import com.rkbapps.gdealz.connect.StoreLibrary
+import com.rkbapps.gdealz.connect.isHidden
 import com.rkbapps.gdealz.connect.isOwned
 import com.rkbapps.gdealz.connect.isUsableWith
 import kotlinx.coroutines.flow.first
@@ -42,6 +44,7 @@ class NotificationWorkerRepository @Inject constructor(
     private val feed: GiveawayFeed,
     private val claimer: GiveawayClaimer,
     private val library: StoreLibrary,
+    private val hiddenGames: HiddenGames,
     private val notificationPreferences: NotificationPreferencesRepository,
     @ApplicationContext private val context: Context
 ) {
@@ -61,11 +64,12 @@ class NotificationWorkerRepository @Inject constructor(
     ): List<Giveaway> {
         val games = library.games.first()
         val ownedKeys = games.map { it.matchKey }.toSet()
+        val hiddenKeys = hiddenGames.keys.first()
         return giveaways.filter {
             it.matchesFilter(prefs.platforms, prefs.types) &&
                 // Already in the user's library, or about to be: the claim sends its own notification.
                 !it.isClaimed && !claimer.willAutoClaim(it) &&
-                !it.isOwned(ownedKeys) && it.isUsableWith(games)
+                !it.isOwned(ownedKeys) && !it.isHidden(hiddenKeys) && it.isUsableWith(games)
         }
     }
 

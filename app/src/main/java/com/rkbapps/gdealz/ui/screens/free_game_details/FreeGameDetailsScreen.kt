@@ -1,6 +1,7 @@
 package com.rkbapps.gdealz.ui.screens.free_game_details
 
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -11,6 +12,7 @@ import androidx.compose.material3.CircularWavyProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -35,6 +37,7 @@ fun FreeGameDetailsScreen(
     viewModel: FreeGameDetailsViewModel = hiltViewModel()
 ) {
     val giveaway by viewModel.giveaway.collectAsStateWithLifecycle()
+    val isHidden by viewModel.isHidden.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     Scaffold(
@@ -55,19 +58,31 @@ fun FreeGameDetailsScreen(
             }
         },
         bottomBar = {
-            Button(
-                enabled = giveaway.data?.isClaimed == false,
+            Column(
                 modifier = Modifier
                     .padding(BottomAppBarDefaults.windowInsets.asPaddingValues())
                     .fillMaxWidth()
-                    .padding(horizontal = 16.dp),
-                onClick = {
-                    giveaway.data?.let { giveaway ->
-                        viewModel.claim(context, giveaway)
+                    .padding(horizontal = 16.dp)
+            ) {
+                Button(
+                    enabled = giveaway.data?.isClaimed == false,
+                    modifier = Modifier.fillMaxWidth(),
+                    onClick = {
+                        giveaway.data?.let { giveaway ->
+                            viewModel.claim(context, giveaway)
+                        }
+                    }
+                ) {
+                    Text(if (giveaway.data?.isClaimed == true) stringResource(R.string.in_library) else stringResource(R.string.grab_deal))
+                }
+                giveaway.data?.takeIf { !it.isClaimed }?.let { giveaway ->
+                    TextButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        onClick = { viewModel.setHidden(giveaway, !isHidden) { navController.navigateUp() } }
+                    ) {
+                        Text(stringResource(if (isHidden) R.string.show_again else R.string.not_interested))
                     }
                 }
-            ) {
-                Text(if (giveaway.data?.isClaimed == true) stringResource(R.string.in_library) else stringResource(R.string.grab_deal))
             }
         }
     ) { innerPadding ->
