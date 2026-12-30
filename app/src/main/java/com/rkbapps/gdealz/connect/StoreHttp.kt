@@ -22,7 +22,7 @@ class StoreResponse(val code: Int, val url: HttpUrl, val body: String) {
 }
 
 /**
- * Talks to the stores with the sessions the user opened in the in-app sign-in page.
+ * Talks to the stores, with the sessions the user opened in the in-app sign-in page where needed.
  *
  * Separate from the app's main OkHttpClient on purpose: this one carries session cookies, so it has
  * no logging interceptor and no disk cache. Cookies stay in the WebView's own private storage and
@@ -38,6 +38,18 @@ class StoreHttp @Inject constructor(@ApplicationContext private val context: Con
             // A network interceptor also runs on each redirect, so a hop to another host gets that
             // host's cookies and never the previous one's.
             .addNetworkInterceptor(cookieInterceptor)
+            .build()
+    }
+
+    /** Has no cookies at all: for what anyone can read, the user's account is left out of it. */
+    private val publicClient: OkHttpClient by lazy {
+        OkHttpClient.Builder()
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(30, TimeUnit.SECONDS)
+            .addNetworkInterceptor { chain ->
+                if (!chain.request().url.isHttps) throw IOException("Refusing a store request without https")
+                chain.proceed(chain.request())
+            }
             .build()
     }
 
@@ -61,17 +73,23 @@ class StoreHttp @Inject constructor(@ApplicationContext private val context: Con
     suspend fun get(url: String, headers: Map<String, String> = emptyMap()): StoreResponse =
         execute(Request.Builder().url(url), headers)
 
+    /** Like [get], but the store cannot tell whose phone it is. */
+    suspend fun getPublic(url: String): StoreResponse =
+        execute(Request.Builder().url(url), emptyMap(), publicClient)
+
     suspend fun postJson(url: String, json: String, headers: Map<String, String>): StoreResponse =
         execute(
             Request.Builder().url(url).post(json.toRequestBody("application/json".toMediaType())),
             headers
         )
 
-    private suspend fun execute(builder: Request.Builder, headers: Map<String, String>): StoreResponse =
+    private suspend fun execute(
+        builder: Request.Builder, headers: Map<String, String>, via: OkHttpClient = client
+    ): StoreResponse =
         withContext(Dispatchers.IO) {
             builder.header("User-Agent", userAgent)
             headers.forEach { (name, value) -> builder.header(name, value) }
-            client.newCall(builder.build()).execute().use {
+            via.newCall(builder.build()).execute().use {
                 StoreResponse(it.code, it.request.url, it.body.string())
             }
         }

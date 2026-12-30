@@ -61,9 +61,6 @@ object StoreParsers {
     fun isSteamSignedIn(html: String): Boolean? =
         Regex("""g_AccountID\s*=\s*(\d+)""").find(html)?.groupValues?.get(1)?.let { it != "0" }
 
-    fun steamAppId(url: String): Int? =
-        Regex("""/app/(\d+)""").find(url)?.groupValues?.get(1)?.toIntOrNull()
-
     fun steamOwnedApps(json: String): Set<Int> = steamIds(json, "rgOwnedApps")
 
     fun steamOwnedPackages(json: String): Set<Int> = steamIds(json, "rgOwnedPackages")
@@ -191,8 +188,6 @@ object StoreParsers {
             endDate = end,
         )
     }
-
-    fun isGogGiveawayClaimed(json: String): Boolean = parseObject(json).boolean("isClaimed") == true
 
     fun gogLibrary(json: String, page: Int): LibraryPage {
         val answer = parseObject(json)

@@ -29,9 +29,10 @@ class StoreClient @Inject constructor(private val http: StoreHttp, private val g
         ConnectedStore.EPIC -> runCatchingStore { StoreParsers.epicOrders(epicOrdersPage(null)) }?.let { true }
     }
 
+    /** Read without the user's account, except on Luna, which shows nothing without one. */
     suspend fun offers(store: ConnectedStore, isConnected: Boolean): List<Giveaway> = when (store) {
-        ConnectedStore.STEAM -> steamOffers(isConnected)
-        ConnectedStore.GOG -> gogOffers(isConnected)
+        ConnectedStore.STEAM -> steamOffers()
+        ConnectedStore.GOG -> gogOffers()
         // Luna's games need a Prime membership, so they are only shown to who connected it.
         ConnectedStore.LUNA -> if (isConnected) lunaOffers().giveaways else emptyList()
         ConnectedStore.EPIC -> epicOffers()
@@ -40,7 +41,7 @@ class StoreClient @Inject constructor(private val http: StoreHttp, private val g
     /** Where a link ends up, or null when it cannot be followed. */
     suspend fun finalAddress(url: String): String? = withTimeoutOrNull(8_000) {
         try {
-            http.get(url).url.toString()
+            http.getPublic(url).url.toString()
         } catch (_: IOException) {
             null
         }
@@ -109,29 +110,17 @@ class StoreClient @Inject constructor(private val http: StoreHttp, private val g
         null
     }
 
-    private suspend fun steamOffers(isConnected: Boolean): List<Giveaway> {
-        val offers = STEAM_CATEGORIES.flatMap { (category, type) ->
-            val response = http.get("$STEAM_SEARCH&category1=$category").orThrow("Steam search")
-            StoreParsers.steamSearch(response.body, type)
-        }.distinctBy { it.id }
-        if (!isConnected || offers.isEmpty()) return offers
-        val owned = runCatching { StoreParsers.steamOwnedApps(steamUserData()) }.getOrDefault(emptySet())
-        return offers.map { it.copy(isClaimed = StoreParsers.steamAppId(it.openGiveawayUrl) in owned) }
-    }
+    private suspend fun steamOffers(): List<Giveaway> = STEAM_CATEGORIES.flatMap { (category, type) ->
+        val response = http.getPublic("$STEAM_SEARCH&category1=$category").orThrow("Steam search")
+        StoreParsers.steamSearch(response.body, type)
+    }.distinctBy { it.id }
 
-    private suspend fun gogOffers(isConnected: Boolean): List<Giveaway> {
-        val home = http.get(GOG_HOME).orThrow("GOG's homepage")
-        val giveaway = StoreParsers.gogGiveaway(home.body) ?: return emptyList()
-        if (!isConnected) return listOf(giveaway)
-        val status = http.get(GOG_STATUS, JSON)
-        val isClaimed = status.isSuccessful &&
-            runCatching { StoreParsers.isGogGiveawayClaimed(status.body) }.getOrDefault(false)
-        return listOf(giveaway.copy(isClaimed = isClaimed))
-    }
+    private suspend fun gogOffers(): List<Giveaway> =
+        listOfNotNull(StoreParsers.gogGiveaway(http.getPublic(GOG_HOME).orThrow("GOG's homepage").body))
 
     private suspend fun epicOffers(): List<Giveaway> {
         val country = Locale.getDefault().country.takeIf { it.length == 2 } ?: "US"
-        val response = http.get("$EPIC_PROMOTIONS?country=$country&allowCountries=$country")
+        val response = http.getPublic("$EPIC_PROMOTIONS?country=$country&allowCountries=$country")
         return StoreParsers.epicPromotions(response.orThrow("Epic's promotions").body)
     }
 

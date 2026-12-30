@@ -27,6 +27,7 @@ The app is young. Reading the libraries and claiming on Epic have been tried on 
 
 - You sign in on each store's own page. The app does not read or store your passwords.
 - Sign-ins and the list of your games stay on your phone and are left out of backups.
+- Offers are read without your accounts, except on Luna. Your libraries are read only when you sign in, come back from a claim or tap refresh.
 - There is no server, no account to create, no ads and no tracking. The app talks directly to the stores and to [GamerPower](https://www.gamerpower.com), which have their own privacy policies.
 
 ## Bugs and ideas
@@ -80,6 +81,7 @@ L'app è giovane. La lettura delle librerie e il riscatto su Epic sono stati pro
 
 - Accedi sulla pagina ufficiale di ogni store. L'app non legge e non salva le password.
 - Gli accessi e l'elenco dei tuoi giochi restano sul telefono e sono esclusi dai backup.
+- Le offerte si leggono senza i tuoi account, tranne su Luna. Le librerie si leggono solo quando accedi, dopo un riscatto o se premi aggiorna.
 - Non ci sono server, account da creare, pubblicità o tracciamento. L'app comunica direttamente con gli store e con [GamerPower](https://www.gamerpower.com), che hanno le loro informative sulla privacy.
 
 ### Bug e idee

@@ -19,8 +19,6 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import java.util.concurrent.ConcurrentHashMap
-import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -30,7 +28,8 @@ enum class LibraryState { UNREAD, READING, READ, FAILED }
  * The games the user owns on the connected stores.
  *
  * Read with the user's own session straight from each store and kept in this app's private
- * database, which is never backed up. Disconnecting a store deletes its list.
+ * database, which is never backed up. Only read when the user signs in, comes back from a claim or
+ * asks for it, never in the background. Disconnecting a store deletes its list.
  */
 @Singleton
 class StoreLibrary @Inject constructor(
@@ -44,7 +43,6 @@ class StoreLibrary @Inject constructor(
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val locks = ConnectedStore.entries.associateWith { Mutex() }
     private val timesLock = Mutex()
-    private val lastChecks = ConcurrentHashMap<ConnectedStore, Long>()
 
     private val _running = MutableStateFlow<Map<ConnectedStore, LibraryState>>(emptyMap())
 
@@ -77,22 +75,6 @@ class StoreLibrary @Inject constructor(
         scope.launch { connections.current().forEach { launch { read(it) } } }
     }
 
-    /**
-     * What the app does on its own whenever it is shown: a game may have been added elsewhere in the
-     * meantime. A few minutes apart at most, so switching between apps does not bother the stores.
-     */
-    fun refreshOld() {
-        scope.launch {
-            val times = readTimes().first()
-            connections.current().filter { it.hasLibrary }.forEach { store ->
-                val now = System.currentTimeMillis()
-                val isOld = now - (times[store] ?: 0) !in 0..MAX_AGE_MILLIS
-                val isChecked = now - (lastChecks[store] ?: 0) in 0..CHECK_INTERVAL_MILLIS
-                if (!isChecked) launch { read(store, onlyNew = !isOld) }
-            }
-        }
-    }
-
     /** Twice, because a store can take a moment to list what was just added. */
     fun refreshAfterClaim(store: ConnectedStore) {
         scope.launch {
@@ -107,7 +89,6 @@ class StoreLibrary @Inject constructor(
         if (!store.hasLibrary) return false
         return locks.getValue(store).withLock {
             if (store !in connections.current()) return@withLock false
-            lastChecks[store] = System.currentTimeMillis()
             _running.update { it + (store to LibraryState.READING) }
             try {
                 // Only Epic's list is long enough, one order at a time, to be worth a shortcut.
@@ -166,8 +147,6 @@ class StoreLibrary @Inject constructor(
     }
 
     private companion object {
-        val MAX_AGE_MILLIS = TimeUnit.HOURS.toMillis(12)
-        val CHECK_INTERVAL_MILLIS = TimeUnit.MINUTES.toMillis(3)
         const val RECHECK_MILLIS = 20_000L
     }
 }
