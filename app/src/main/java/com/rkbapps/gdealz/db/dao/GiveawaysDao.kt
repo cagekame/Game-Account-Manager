@@ -54,9 +54,6 @@ interface GiveawaysDao {
     suspend fun deleteGiveawaysByClaimed(isClaimed: Boolean)
 
 
-    @Query("select * from giveaways where id=:id")
-    suspend fun getGiveawayById(id: Int): Giveaway?
-
     @Query("SELECT id FROM giveaways WHERE isClaimed = 1")
     suspend fun getClaimedGiveawayIds(): List<Int>
 

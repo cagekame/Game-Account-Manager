@@ -24,15 +24,7 @@ class StoreConnections @Inject constructor(private val preferences: PreferenceMa
     val connected: Flow<Set<ConnectedStore>> =
         preferences.getStringPreference(PreferenceManager.CONNECTED_STORES).map { it.toStores() }
 
-    val autoClaim: Flow<Boolean> =
-        preferences.getBooleanPreference(PreferenceManager.IS_AUTO_CLAIM_ENABLED, true)
-
     suspend fun current(): Set<ConnectedStore> = connected.first()
-
-    suspend fun isAutoClaimEnabled(): Boolean = autoClaim.first()
-
-    suspend fun setAutoClaim(enabled: Boolean) =
-        preferences.saveBooleanPreference(PreferenceManager.IS_AUTO_CLAIM_ENABLED, enabled)
 
     suspend fun isOnboardingDone(): Boolean =
         preferences.getBooleanPreference(PreferenceManager.IS_STORE_ONBOARDING_DONE, false).first()
@@ -40,14 +32,7 @@ class StoreConnections @Inject constructor(private val preferences: PreferenceMa
     suspend fun setOnboardingDone() =
         preferences.saveBooleanPreference(PreferenceManager.IS_STORE_ONBOARDING_DONE, true)
 
-    suspend fun markConnected(store: ConnectedStore) = mutex.withLock {
-        save(current() + store)
-        // A claim that failed for lack of a session deserves another try.
-        preferences.saveStringPreference(PreferenceManager.ATTEMPTED_CLAIMS, "")
-    }
-
-    /** The session ran out: the store is shown as disconnected until the user signs in again. */
-    suspend fun markSignedOut(store: ConnectedStore) = mutex.withLock { save(current() - store) }
+    suspend fun markConnected(store: ConnectedStore) = mutex.withLock { save(current() + store) }
 
     /** Forgets the store and deletes its session from this device. */
     suspend fun disconnect(store: ConnectedStore) = mutex.withLock {
@@ -60,15 +45,6 @@ class StoreConnections @Inject constructor(private val preferences: PreferenceMa
             if (left.isEmpty()) cookies.removeAllCookies(null) else expireCookies(cookies, store)
             cookies.flush()
         }
-    }
-
-    suspend fun attemptedClaims(): Set<Int> =
-        preferences.getStringPreference(PreferenceManager.ATTEMPTED_CLAIMS).first()
-            .orEmpty().split(',').mapNotNull { it.toIntOrNull() }.toSet()
-
-    suspend fun rememberAttempt(giveawayId: Int) = mutex.withLock {
-        val ids = (attemptedClaims() + giveawayId).toList().takeLast(MAX_ATTEMPTS)
-        preferences.saveStringPreference(PreferenceManager.ATTEMPTED_CLAIMS, ids.joinToString(","))
     }
 
     private fun expireCookies(cookies: CookieManager, store: ConnectedStore) {
@@ -92,7 +68,6 @@ class StoreConnections @Inject constructor(private val preferences: PreferenceMa
         .mapNotNull { name -> ConnectedStore.entries.firstOrNull { it.name == name } }.toSet()
 
     private companion object {
-        const val MAX_ATTEMPTS = 200
         val SUBDOMAINS = listOf("", "www.", "store.", "login.", "help.", "checkout.", "auth.", "accounts.", "luna.", "gaming.")
     }
 }

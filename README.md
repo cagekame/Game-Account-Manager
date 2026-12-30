@@ -11,12 +11,12 @@ An Android app that finds free PC games on the stores you use, tells you about t
 - **Skips what you already own.** It reads your Steam, GOG and Epic libraries and does not suggest a game you have on any of them.
 - **Searches your games**, so you can see which account has them.
 - **Shows only the DLC you can use**, for games you own on the same store. You can turn it off.
-- **Hides games you do not want.** They are no longer listed, notified or claimed, and you can bring them back.
+- **Hides games you do not want.** They are no longer listed or notified, and you can bring them back.
 
 | Store | Sign-in | How a game is claimed | Reads your library |
 |---|---|---|---|
-| Steam | Yes | By the app, automatically if you want | Yes |
-| GOG | Yes | By the app, automatically if you want | Yes |
+| Steam | Yes | The app opens the game's page, you confirm | Yes |
+| GOG | Yes | The app opens GOG's home page, you confirm | Yes |
 | Epic Games Store | Yes | The app opens the game's page, you confirm | Yes |
 | Amazon Luna | Yes, needs Prime | The app opens the game's page, you confirm | No |
 | Ubisoft | No | Opens in your browser | No |
@@ -64,12 +64,12 @@ Un'app Android che trova i giochi PC gratis sugli store che usi, ti avvisa e ti 
 - **Salta quelli che hai già.** Legge le tue librerie Steam, GOG ed Epic e non ti propone un gioco che possiedi su una di queste.
 - **Cerca tra i tuoi giochi** e ti dice su quale account li hai.
 - **Mostra solo i DLC che puoi usare**, cioè quelli dei giochi che hai sullo stesso store. Puoi disattivarli.
-- **Nasconde i giochi che non ti interessano.** Non li mostra, non li notifica e non li riscatta più; puoi sempre farli tornare.
+- **Nasconde i giochi che non ti interessano.** Non li mostra e non li notifica più; puoi sempre farli tornare.
 
 | Store | Accesso | Come si riscatta | Legge la libreria |
 |---|---|---|---|
-| Steam | Sì | Lo fa l'app, in automatico se vuoi | Sì |
-| GOG | Sì | Lo fa l'app, in automatico se vuoi | Sì |
+| Steam | Sì | L'app apre la pagina del gioco, confermi tu | Sì |
+| GOG | Sì | L'app apre la home di GOG, confermi tu | Sì |
 | Epic Games Store | Sì | L'app apre la pagina del gioco, confermi tu | Sì |
 | Amazon Luna | Sì, serve Prime | L'app apre la pagina del gioco, confermi tu | No |
 | Ubisoft | No | Si apre nel browser | No |

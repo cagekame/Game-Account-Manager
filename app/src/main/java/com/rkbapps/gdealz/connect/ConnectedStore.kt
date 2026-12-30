@@ -10,15 +10,13 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 /**
  * A store the user can sign in to from the app.
  *
- * [claimsDirectly] stores accept a claim as a plain request made with the user's own session. The
- * others end in a page the user has to confirm, so the app only opens it.
+ * A claim always ends on the store's own page, where the user confirms it: the app only opens it.
  */
 enum class ConnectedStore(
     val displayName: String,
     val loginUrl: String,
     /** Host suffixes that belong to the store; used for claim links and for clearing cookies. */
     val domains: List<String>,
-    val claimsDirectly: Boolean,
     /** Luna hands its games out on other stores, so it has no list of its own. */
     val hasLibrary: Boolean,
     @param:StringRes val description: Int,
@@ -27,23 +25,20 @@ enum class ConnectedStore(
         displayName = "Steam",
         loginUrl = "https://store.steampowered.com/login/",
         domains = listOf("steampowered.com", "steamcommunity.com"),
-        claimsDirectly = true,
         hasLibrary = true,
-        description = R.string.store_claims_automatically,
+        description = R.string.store_opens_page,
     ),
     GOG(
         displayName = "GOG",
         loginUrl = "https://www.gog.com/en",
         domains = listOf("gog.com"),
-        claimsDirectly = true,
         hasLibrary = true,
-        description = R.string.store_claims_automatically,
+        description = R.string.store_opens_page,
     ),
     LUNA(
         displayName = "Amazon Luna",
         loginUrl = LunaHosts.CLAIMS_URL,
         domains = LunaHosts.AMAZON_DOMAINS,
-        claimsDirectly = false,
         hasLibrary = false,
         description = R.string.store_luna_desc,
     ),
@@ -54,7 +49,6 @@ enum class ConnectedStore(
         loginUrl = "https://www.epicgames.com/id/login?noHostRedirect=true" +
             "&redirectUrl=https%3A%2F%2Fstore.epicgames.com%2F&client_id=875a3b57d3a640a6b7f9b4e883463ab4",
         domains = listOf("epicgames.com"),
-        claimsDirectly = false,
         hasLibrary = true,
         description = R.string.store_opens_page,
     );
@@ -117,6 +111,10 @@ fun Giveaway.isUsableWith(games: List<OwnedGame>): Boolean {
 
 /** Giveaways read straight from a store have negative ids; GamerPower's own ids are positive. */
 val Giveaway.isFromStore: Boolean get() = id < 0
+
+/** Where the offer is claimed: the game's page, except on GOG, which gives games away on its home page. */
+val Giveaway.claimUrl: String
+    get() = if (sourceStore == ConnectedStore.GOG) "https://www.gog.com/en#giveaway" else openGiveawayUrl
 
 /** The store this giveaway was read from, or null when it came from GamerPower. */
 val Giveaway.sourceStore: ConnectedStore?

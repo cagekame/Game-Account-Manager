@@ -229,7 +229,7 @@ class StoreWebActivity : ComponentActivity() {
         fun claimIntent(context: Context, store: ConnectedStore, giveaway: Giveaway): Intent =
             Intent(context, StoreWebActivity::class.java)
                 .putExtra(EXTRA_STORE, store.name)
-                .putExtra(EXTRA_URL, giveaway.openGiveawayUrl)
+                .putExtra(EXTRA_URL, giveaway.claimUrl)
                 .putExtra(EXTRA_GIVEAWAY_ID, giveaway.id)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }

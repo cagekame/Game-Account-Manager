@@ -14,7 +14,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Surface
-import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -39,7 +38,6 @@ fun StoresScreen(
     viewModel: StoresViewModel = hiltViewModel(),
 ) {
     val connected by viewModel.connected.collectAsStateWithLifecycle()
-    val autoClaim by viewModel.autoClaim.collectAsStateWithLifecycle()
     val context = LocalContext.current
 
     Scaffold(
@@ -91,18 +89,6 @@ fun StoresScreen(
                     onConnect = { context.startActivity(StoreWebActivity.loginIntent(context, store)) },
                     onDisconnect = { viewModel.disconnect(store) },
                 )
-            }
-
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(12.dp)
-            ) {
-                Column(Modifier.weight(1f)) {
-                    Text(stringResource(R.string.auto_claim), style = MaterialTheme.typography.titleMedium)
-                    Text(stringResource(R.string.auto_claim_desc), style = MaterialTheme.typography.bodySmall)
-                }
-                Switch(checked = autoClaim, onCheckedChange = viewModel::setAutoClaim)
             }
 
             Text(

@@ -40,9 +40,7 @@ class PreferenceManager @Inject constructor(
 
         // Connected stores. Names only: sessions stay in the WebView's cookie storage.
         val CONNECTED_STORES = stringPreferencesKey("connected_stores")
-        val ATTEMPTED_CLAIMS = stringPreferencesKey("attempted_claims")
         val LIBRARY_READ_TIMES = stringPreferencesKey("library_read_times")
-        val IS_AUTO_CLAIM_ENABLED = booleanPreferencesKey("is_auto_claim_enabled")
         val IS_STORE_ONBOARDING_DONE = booleanPreferencesKey("is_store_onboarding_done")
 
         // Notification customization

@@ -24,13 +24,6 @@ class StoresViewModel @Inject constructor(
     val connected = connections.connected
         .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), emptySet())
 
-    val autoClaim = connections.autoClaim
-        .stateIn(viewModelScope, SharingStarted.WhileSubscribed(5000), true)
-
-    fun setAutoClaim(enabled: Boolean) {
-        viewModelScope.launch { connections.setAutoClaim(enabled) }
-    }
-
     fun disconnect(store: ConnectedStore) {
         viewModelScope.launch {
             connections.disconnect(store)

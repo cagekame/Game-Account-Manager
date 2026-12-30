@@ -15,7 +15,6 @@ import java.util.TimeZone
 /** Thrown when a store answers in a shape we do not know, so it is never read as "nothing free". */
 class StoreChangedException(message: String) : Exception(message)
 
-data class SteamLicenseForm(val action: String, val subId: Int, val fields: Map<String, String>)
 
 /** One page of a library. [next] is what the store wants to be asked for next, null on the last page. */
 data class LibraryPage(val games: List<OwnedGame>, val next: String?)
@@ -32,8 +31,6 @@ object StoreParsers {
         "assets { title externalClaimLink cardMedia { defaultMedia { src1x } } } " +
         "offers { id endTime offerSelfConnection { eligibility { offerState isClaimed canClaim missingRequiredAccountLink } } } " +
         "} } }"
-
-    private const val STEAM_FREE_LICENSE_PREFIX = "https://store.steampowered.com/freelicense/"
 
     /** Games and mods, as Steam numbers them. */
     private val STEAM_GAME_TYPES = setOf(0L, 2L)
@@ -66,27 +63,6 @@ object StoreParsers {
 
     fun steamAppId(url: String): Int? =
         Regex("""/app/(\d+)""").find(url)?.groupValues?.get(1)?.toIntOrNull()
-
-    /**
-     * The "Add to Account" form of a free promotion.
-     *
-     * Only a form that posts to Steam's free-license address is accepted. A paid package posts to
-     * the cart instead, so a game that stopped being free can never be ordered from here.
-     */
-    fun steamFreeLicenseForm(html: String, appId: Int): SteamLicenseForm? =
-        Regex("""<form[^>]*name="add_to_cart_(\d+)"[^>]*>(.*?)</form>""", RegexOption.DOT_MATCHES_ALL)
-            .findAll(html)
-            .mapNotNull { match ->
-                val action = Regex("""action="([^"]+)"""").find(match.value.substringBefore('>'))
-                    ?.groupValues?.get(1)?.unescapeHtml() ?: return@mapNotNull null
-                if (!action.startsWith(STEAM_FREE_LICENSE_PREFIX)) return@mapNotNull null
-                val fields = Regex("""<input[^>]*name="([^"]+)"[^>]*value="([^"]*)"""")
-                    .findAll(match.groupValues[2])
-                    .associate { it.groupValues[1] to it.groupValues[2].unescapeHtml() }
-                if (fields["navdata_appid"]?.let { it != appId.toString() } == true) return@mapNotNull null
-                val subId = match.groupValues[1].toIntOrNull() ?: return@mapNotNull null
-                SteamLicenseForm(action, subId, fields)
-            }.firstOrNull()
 
     fun steamOwnedApps(json: String): Set<Int> = steamIds(json, "rgOwnedApps")
 
@@ -228,21 +204,6 @@ object StoreParsers {
             },
             next = (page + 1).takeIf { it <= pages }?.toString()
         )
-    }
-
-    /** GOG answers a successful claim with an empty object and anything else with a message. */
-    fun gogClaimOutcome(code: Int, body: String): ClaimOutcome {
-        if (code == 401 || code == 403) return ClaimOutcome.SIGN_IN_NEEDED
-        if (code !in 200..299) return ClaimOutcome.NEEDS_USER
-        if (body.isBlank()) return ClaimOutcome.CLAIMED
-        val answer = runCatching { parseObject(body) }.getOrNull() ?: return ClaimOutcome.NEEDS_USER
-        if (answer.size() == 0) return ClaimOutcome.CLAIMED
-        val message = answer.string("message").orEmpty()
-        return if (message.contains(Regex("already\\s+claimed", RegexOption.IGNORE_CASE))) {
-            ClaimOutcome.ALREADY_OWNED
-        } else {
-            ClaimOutcome.NEEDS_USER
-        }
     }
 
     // endregion

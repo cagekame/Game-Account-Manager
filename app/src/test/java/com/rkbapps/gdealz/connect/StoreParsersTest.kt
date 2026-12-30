@@ -15,38 +15,6 @@ class StoreParsersTest {
 
     private val now = StoreParsers.parseIsoDate("2026-12-29T12:00:00Z")!!
 
-    private fun steamForm(action: String, appId: Int = 222621) =
-        """<form name="add_to_cart_1998885" action="$action" method="POST">
-            <input type="hidden" name="snr" value="1_5_9__403">
-            <input type="hidden" name="navdata_appid" value="$appId">
-            <input type="hidden" name="sessionid" value="abc">
-            <input type="hidden" name="subid" value="1998885"></form>"""
-
-    @Test
-    fun `steam free licence form is read`() {
-        val form = StoreParsers.steamFreeLicenseForm(
-            steamForm("https://store.steampowered.com/freelicense/addfreelicense/"), 222621
-        )!!
-        assertEquals(1998885, form.subId)
-        assertEquals("abc", form.fields["sessionid"])
-    }
-
-    @Test
-    fun `a paid steam package is never claimed`() {
-        assertNull(StoreParsers.steamFreeLicenseForm(steamForm("https://store.steampowered.com/cart/"), 222621))
-    }
-
-    @Test
-    fun `a licence form on another host is refused`() {
-        assertNull(StoreParsers.steamFreeLicenseForm(steamForm("https://example.com/freelicense/"), 222621))
-    }
-
-    @Test
-    fun `another game's form on the same page is refused`() {
-        val html = steamForm("https://store.steampowered.com/freelicense/addfreelicense/", appId = 1)
-        assertNull(StoreParsers.steamFreeLicenseForm(html, 222621))
-    }
-
     @Test
     fun `steam search keeps only full discounts`() {
         fun row(id: Int, discount: Int) =
@@ -81,15 +49,6 @@ class StoreParsersTest {
     }
 
     @Test
-    fun `gog claim answers`() {
-        assertEquals(ClaimOutcome.CLAIMED, StoreParsers.gogClaimOutcome(200, "{}"))
-        assertEquals(ClaimOutcome.CLAIMED, StoreParsers.gogClaimOutcome(200, ""))
-        assertEquals(ClaimOutcome.ALREADY_OWNED, StoreParsers.gogClaimOutcome(200, """{"message":"Already claimed"}"""))
-        assertEquals(ClaimOutcome.SIGN_IN_NEEDED, StoreParsers.gogClaimOutcome(401, """{"message":"Unauthorized"}"""))
-        assertEquals(ClaimOutcome.NEEDS_USER, StoreParsers.gogClaimOutcome(200, "<html>"))
-    }
-
-    @Test
     fun `gog homepage with and without a giveaway`() {
         fun page(sections: String, extra: String = "") =
             """<script id="gogcom-store-state" type="application/json">{"x/v1/pages/2f?a=b":{"body":{"sections":[$sections]}}$extra}</script>"""
@@ -98,7 +57,11 @@ class StoreParsersTest {
             """{"sectionType":"GIVEAWAY_SECTION","sectionId":"s1"}""",
             ""","x/sections/s1?a=b":{"body":{"properties":{"endDate":"2027-01-01T00:00:00Z","product":{"slug":"a_game","title":"A Game"}}}}"""
         )
-        assertEquals("A Game", StoreParsers.gogGiveaway(running, now)?.title)
+        val offer = StoreParsers.gogGiveaway(running, now)!!
+        assertEquals("A Game", offer.title)
+        // GOG gives it away on its home page, not on the game's.
+        assertEquals("https://www.gog.com/en#giveaway", offer.claimUrl)
+        assertEquals("https://store.epicgames.com/p/x", offer.copy(openGiveawayUrl = "https://store.epicgames.com/p/x").claimUrl)
         assertThrows(StoreChangedException::class.java) { StoreParsers.gogGiveaway("<html>", now) }
     }
 

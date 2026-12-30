@@ -6,7 +6,6 @@ import android.webkit.WebSettings
 import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
-import okhttp3.FormBody
 import okhttp3.HttpUrl
 import okhttp3.Interceptor
 import okhttp3.MediaType.Companion.toMediaType
@@ -61,15 +60,6 @@ class StoreHttp @Inject constructor(@ApplicationContext private val context: Con
 
     suspend fun get(url: String, headers: Map<String, String> = emptyMap()): StoreResponse =
         execute(Request.Builder().url(url), headers)
-
-    suspend fun postForm(
-        url: String,
-        fields: Map<String, String>,
-        headers: Map<String, String>,
-    ): StoreResponse {
-        val body = FormBody.Builder().apply { fields.forEach { (name, value) -> add(name, value) } }.build()
-        return execute(Request.Builder().url(url).post(body), headers)
-    }
 
     suspend fun postJson(url: String, json: String, headers: Map<String, String>): StoreResponse =
         execute(

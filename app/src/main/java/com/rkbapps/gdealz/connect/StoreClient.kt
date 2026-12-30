@@ -11,16 +11,7 @@ import java.util.Locale
 import javax.inject.Inject
 import javax.inject.Singleton
 
-enum class ClaimOutcome {
-    CLAIMED,
-    ALREADY_OWNED,
-    /** The session is missing or ran out. */
-    SIGN_IN_NEEDED,
-    /** The store wants something only the user can do, or answered in a way we do not know. */
-    NEEDS_USER,
-}
-
-/** Reads offers from the stores and claims them where a plain request is enough. */
+/** Reads offers and libraries from the stores. Claiming is left to the user, on the store's own page. */
 @Singleton
 class StoreClient @Inject constructor(private val http: StoreHttp, private val gson: Gson) {
 
@@ -118,16 +109,6 @@ class StoreClient @Inject constructor(private val http: StoreHttp, private val g
         null
     }
 
-    /** Throws on a network failure, so the caller can try again later. */
-    suspend fun claim(giveaway: Giveaway): ClaimOutcome = when (giveaway.sourceStore) {
-        ConnectedStore.STEAM -> claimSteam(giveaway)
-        ConnectedStore.GOG -> {
-            val response = http.get(GOG_CLAIM, JSON)
-            StoreParsers.gogClaimOutcome(response.code, response.body)
-        }
-        else -> ClaimOutcome.NEEDS_USER
-    }
-
     private suspend fun steamOffers(isConnected: Boolean): List<Giveaway> {
         val offers = STEAM_CATEGORIES.flatMap { (category, type) ->
             val response = http.get("$STEAM_SEARCH&category1=$category").orThrow("Steam search")
@@ -177,27 +158,6 @@ class StoreClient @Inject constructor(private val http: StoreHttp, private val g
         return StoreParsers.lunaOffers(response.orThrow("Luna's offers").body, host)
     }
 
-    private suspend fun claimSteam(giveaway: Giveaway): ClaimOutcome {
-        val appId = StoreParsers.steamAppId(giveaway.openGiveawayUrl) ?: return ClaimOutcome.NEEDS_USER
-        val page = steamPage("https://store.steampowered.com/app/$appId/?l=english")
-        if (StoreParsers.isSteamSignedIn(page.body) == false) return ClaimOutcome.SIGN_IN_NEEDED
-        // Steam asks for a date of birth first; that answer is the user's to give.
-        if (page.url.encodedPath.startsWith("/agecheck")) return ClaimOutcome.NEEDS_USER
-
-        if (appId in StoreParsers.steamOwnedApps(steamUserData())) return ClaimOutcome.ALREADY_OWNED
-        val form = StoreParsers.steamFreeLicenseForm(page.body, appId) ?: return ClaimOutcome.NEEDS_USER
-        http.postForm(
-            form.action, form.fields,
-            mapOf("Origin" to "https://store.steampowered.com", "Referer" to page.url.toString())
-        )
-        // Only the library itself counts as proof. It can lag a moment behind a new licence.
-        repeat(3) {
-            delay(3_000)
-            if (form.subId in StoreParsers.steamOwnedPackages(steamUserData())) return ClaimOutcome.CLAIMED
-        }
-        return ClaimOutcome.NEEDS_USER
-    }
-
     private suspend fun steamUserData(): String =
         http.get("$STEAM_USERDATA?t=${System.currentTimeMillis()}").orThrow("Steam's library").body
 
@@ -230,7 +190,6 @@ class StoreClient @Inject constructor(private val http: StoreHttp, private val g
         const val MAX_PAGES = 300
         const val GOG_HOME = "https://www.gog.com/en/"
         const val GOG_STATUS = "https://www.gog.com/giveaway/status"
-        const val GOG_CLAIM = "https://www.gog.com/giveaway/claim"
         const val EPIC_PROMOTIONS =
             "https://store-site-backend-static-ipv4.ak.epicgames.com/freeGamesPromotions"
     }

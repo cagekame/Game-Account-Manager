@@ -67,15 +67,9 @@ class NotificationWorkerRepository @Inject constructor(
         val hiddenKeys = hiddenGames.keys.first()
         return giveaways.filter {
             it.matchesFilter(prefs.platforms, prefs.types) &&
-                // Already in the user's library, or about to be: the claim sends its own notification.
-                !it.isClaimed && !claimer.willAutoClaim(it) &&
+                !it.isClaimed &&
                 !it.isOwned(ownedKeys) && !it.isHidden(hiddenKeys) && it.isUsableWith(games)
         }
-    }
-
-    /** Claims what the connected stores let the app claim by itself. */
-    suspend fun autoClaimSaved() {
-        claimer.autoClaim(getSavedGiveaways().data.orEmpty())
     }
 
     /**
@@ -254,16 +248,12 @@ class NotificationWorkerRepository @Inject constructor(
         }
 
         // A page has to be opened by the notification itself: Android does not let a receiver do it.
-        val claimAction = if (claimer.canClaimDirectly(giveaway)) {
-            GiveawayActionReceiver.pendingIntent(context, GiveawayActionReceiver.ACTION_CLAIM, giveaway.id)
-        } else {
-            PendingIntent.getActivity(
-                context,
-                giveaway.id,
-                claimer.claimPageIntent(context, giveaway),
-                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
-            )
-        }
+        val claimAction = PendingIntent.getActivity(
+            context,
+            giveaway.id,
+            claimer.claimPageIntent(context, giveaway),
+            PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+        )
         notification.addAction(0, context.getString(R.string.claim), claimAction)
         notification.addAction(
             0,
