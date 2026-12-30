@@ -73,11 +73,10 @@ object GiveawayPlatforms {
  * filters it out, so notifying about one would deep link to an item the Free tab never lists.
  */
 object GiveawayTypes {
-    /** Listed and notified only when the user turns it on, and never claimed by itself. */
+    /** Only for games the user has, and never claimed by itself. */
     const val DLC = "DLC"
 
-    val DEFAULT = listOf("Game", "Early Access")
-    val ALL = DEFAULT + DLC
+    val ALL = listOf("Game", "Early Access", DLC)
 }
 
 /** The stores offers are shown from, named as in [com.rkbapps.gdealz.models.Giveaway.platforms]. */

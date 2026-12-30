@@ -14,7 +14,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withTimeoutOrNull
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -94,25 +93,12 @@ class GiveawayClaimer @Inject constructor(
         }
     }
 
-    /** Offers saved by an earlier version only know the game's page; that one also works. */
-    private suspend fun withOrderLink(giveaway: Giveaway): Giveaway {
-        if (giveaway.sourceStore != ConnectedStore.EPIC || giveaway.openGiveaway != giveaway.openGiveawayUrl) return giveaway
-        return try {
-            withTimeoutOrNull(5_000) { stores.offers(ConnectedStore.EPIC, isConnected = true) }
-                ?.firstOrNull { it.id == giveaway.id } ?: giveaway
-        } catch (e: CancellationException) {
-            throw e
-        } catch (_: Exception) {
-            giveaway
-        }
-    }
-
-    /** The offer's page: inside the app when the user is signed in there, otherwise outside it. */
+    /** The game's page, so the user can judge it first: inside the app when the user is signed in there, otherwise outside it. */
     suspend fun claimPageIntent(context: Context, giveaway: Giveaway): Intent {
         val connected = connections.current()
         val store = giveaway.sourceStore
         if (store != null && store in connected) {
-            return StoreWebActivity.claimIntent(context, store, withOrderLink(giveaway))
+            return StoreWebActivity.claimIntent(context, store, giveaway)
         }
         // Found through GamerPower, but on a store where the user is signed in here and not in the browser.
         val owner = ConnectedStore.ofUrl(giveaway.openGiveawayUrl)

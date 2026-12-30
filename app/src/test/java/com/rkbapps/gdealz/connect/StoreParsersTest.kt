@@ -202,20 +202,18 @@ class StoreParsersTest {
     }
 
     @Test
-    fun signedInUrl_carriesTheWholeEpicOrder() {
-        val order = StoreParsers.epicPromotions(
+    fun epicOffer_opensTheGamePageAndNotTheOrder() {
+        val offer = StoreParsers.epicPromotions(
             epic().replace("\"productSlug\"", "\"namespace\":\"ns1\",\"id\":\"of1\",\"productSlug\""), now
-        ).single().openGiveaway
-        assertTrue(order.contains("offers=1-ns1-of1"))
-        val url = ConnectedStore.EPIC.signedInUrl(order)
-        assertTrue(ConnectedStore.EPIC.owns(url))
-        assertEquals(order, url.toHttpUrl().queryParameter("redirectUrl"))
-        assertEquals("https://www.gog.com/x", ConnectedStore.GOG.signedInUrl("https://www.gog.com/x"))
+        ).single()
+        assertTrue(offer.openGiveawayUrl.startsWith("https://store.epicgames.com/p/"))
+        assertEquals(offer.openGiveawayUrl, offer.openGiveaway)
     }
 
     @Test
     fun epicLogin_alsoOpensTheShopSession() {
-        val shop = "https://store.epicgames.com/"
-        assertEquals(ConnectedStore.EPIC.signedInUrl(shop).toHttpUrl(), ConnectedStore.EPIC.loginUrl.toHttpUrl())
+        val login = ConnectedStore.EPIC.loginUrl.toHttpUrl()
+        assertEquals("https://store.epicgames.com/", login.queryParameter("redirectUrl"))
+        assertEquals("875a3b57d3a640a6b7f9b4e883463ab4", login.queryParameter("client_id"))
     }
 }

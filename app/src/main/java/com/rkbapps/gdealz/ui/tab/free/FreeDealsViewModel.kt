@@ -16,7 +16,6 @@ import com.rkbapps.gdealz.models.Giveaway
 import com.rkbapps.gdealz.models.isDlc
 import com.rkbapps.gdealz.models.visibleWith
 import com.rkbapps.gdealz.network.GiveawayPlatformNames
-import com.rkbapps.gdealz.network.GiveawayTypes
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -87,9 +86,9 @@ class FreeDealsViewModel @Inject constructor(
                 preferences.saveObject(PreferenceManager.HOME_STORES, it)
             }
         }
-        // DLC chosen in the settings is listed from the start; the chip changes it for the moment.
+        // The settings say whether DLC is listed from the start; the chip changes it for the moment.
         viewModelScope.launch {
-            notificationPreferences.preferences.map { GiveawayTypes.DLC in it.types }.distinctUntilChanged()
+            notificationPreferences.preferences.map { it.includesDlc }.distinctUntilChanged()
                 .collect { chosen -> _filter.update { it.copy(showDlc = chosen) } }
         }
         viewModelScope.launch {

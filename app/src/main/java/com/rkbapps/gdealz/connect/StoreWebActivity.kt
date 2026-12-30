@@ -10,7 +10,6 @@ import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.webkit.CookieManager
 import android.webkit.WebResourceRequest
-import android.webkit.WebResourceResponse
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.Button
@@ -53,7 +52,6 @@ class StoreWebActivity : ComponentActivity() {
     private lateinit var store: ConnectedStore
     private var giveawayId = 0
     private var isCheckingLogin = false
-    private var hasRenewedSession = false
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -127,23 +125,6 @@ class StoreWebActivity : ComponentActivity() {
         override fun onPageStarted(view: WebView, url: String, favicon: Bitmap?) = showAddress(url)
         override fun onPageFinished(view: WebView, url: String) {
             if (giveawayId == 0 && couldBeSignedIn(url)) checkLogin(asked = false)
-        }
-
-        override fun onReceivedHttpError(
-            view: WebView, request: WebResourceRequest, errorResponse: WebResourceResponse
-        ) {
-            // Epic refuses an order without a session in its shop, so that is renewed first. Its order
-            // page is not documented either: refused again, the game's own page still works.
-            val gamePage = intent.getStringExtra(EXTRA_FALLBACK_URL) ?: return
-            if (!request.isForMainFrame || errorResponse.statusCode !in listOf(400, 401, 404)) return
-            val order = intent.getStringExtra(EXTRA_URL)
-            if (order != null && !hasRenewedSession) {
-                hasRenewedSession = true
-                view.loadUrl(store.signedInUrl(order))
-            } else if (store.owns(gamePage)) {
-                intent.removeExtra(EXTRA_FALLBACK_URL)
-                view.loadUrl(gamePage)
-            }
         }
 
         override fun doUpdateVisitedHistory(view: WebView, url: String, isReload: Boolean) = showAddress(url)
@@ -238,7 +219,6 @@ class StoreWebActivity : ComponentActivity() {
     companion object {
         private const val EXTRA_STORE = "store"
         private const val EXTRA_URL = "url"
-        private const val EXTRA_FALLBACK_URL = "fallback_url"
         private const val EXTRA_GIVEAWAY_ID = "giveaway_id"
 
         fun loginIntent(context: Context, store: ConnectedStore): Intent =
@@ -249,8 +229,7 @@ class StoreWebActivity : ComponentActivity() {
         fun claimIntent(context: Context, store: ConnectedStore, giveaway: Giveaway): Intent =
             Intent(context, StoreWebActivity::class.java)
                 .putExtra(EXTRA_STORE, store.name)
-                .putExtra(EXTRA_URL, giveaway.openGiveaway)
-                .putExtra(EXTRA_FALLBACK_URL, giveaway.openGiveawayUrl.takeIf { it != giveaway.openGiveaway })
+                .putExtra(EXTRA_URL, giveaway.openGiveawayUrl)
                 .putExtra(EXTRA_GIVEAWAY_ID, giveaway.id)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }

@@ -69,23 +69,25 @@ class NotificationFilteringTest {
     // region DLC in the Free tab
 
     @Test
-    fun `DLC is hidden until asked for, then listed below the games`() {
+    fun `DLC is listed below the games unless turned off`() {
         val dlc = giveaway(type = "DLC")
         val game = giveaway(type = "Game")
-        assertEquals(listOf(game), listOf(dlc, game).visibleWith(FreeDealsFilter()))
-        assertEquals(listOf(game, dlc), listOf(dlc, game).visibleWith(FreeDealsFilter(showDlc = true)))
+        assertEquals(listOf(game, dlc), listOf(dlc, game).visibleWith(FreeDealsFilter()))
+        assertEquals(listOf(game), listOf(dlc, game).visibleWith(FreeDealsFilter(showDlc = false)))
         assertEquals(listOf(dlc), listOf(dlc, game).visibleWith(FreeDealsFilter(types = listOf("DLC"))))
     }
 
     // endregion
 
     @Test
-    fun `DLC is notified only when chosen in the settings`() {
+    fun `DLC is notified unless left out in the settings`() {
         val dlc = giveaway(type = "DLC")
         val prefs = NotificationPreferences()
-        assertFalse(dlc.matchesFilter(prefs.platforms, prefs.types))
-        assertTrue(giveaway(type = "Game").matchesFilter(prefs.platforms, prefs.types))
-        assertTrue(dlc.matchesFilter(prefs.platforms, prefs.types + "DLC"))
+        assertTrue(prefs.includesDlc)
+        assertTrue(dlc.matchesFilter(prefs.platforms, prefs.types))
+        val gamesOnly = prefs.copy(types = listOf("Game"))
+        assertFalse(gamesOnly.includesDlc)
+        assertFalse(dlc.matchesFilter(gamesOnly.platforms, gamesOnly.types))
     }
 
     // region filter matching

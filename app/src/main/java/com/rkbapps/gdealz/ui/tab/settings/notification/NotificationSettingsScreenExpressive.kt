@@ -145,7 +145,6 @@ fun NotificationSettingsScreenExpressive(
                         options = viewModel.typeOptions,
                         selected = prefs.types,
                         onChange = { viewModel.updateTypes(it) },
-                        everything = viewModel.typeOptions,
                         shape = GroupedListShapes.forIndex(1, giveawayRows),
                         modifier = Modifier
                             .animateItem()
@@ -267,7 +266,7 @@ private fun CardHeading(title: String, summary: String) {
     )
 }
 
-/** [everything] is what the "All" chip selects: by default an empty selection, meaning "no restriction". */
+/** The "All" chip stands for an empty selection, meaning "no restriction". */
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun MultiSelectCard(
@@ -278,7 +277,6 @@ private fun MultiSelectCard(
     onChange: (List<String>) -> Unit,
     shape: Shape,
     modifier: Modifier = Modifier,
-    everything: List<String> = emptyList(),
 ) {
     SettingsCard(shape = shape, modifier = modifier) {
         CardHeading(title, summary)
@@ -288,8 +286,8 @@ private fun MultiSelectCard(
         ) {
             SelectableChip(
                 label = stringResource(R.string.all_selected),
-                selected = selected.toSet() == everything.toSet(),
-                onClick = { onChange(everything) }
+                selected = selected.isEmpty(),
+                onClick = { onChange(emptyList()) }
             )
             options.forEach { option ->
                 SelectableChip(

@@ -140,7 +140,6 @@ object StoreParsers {
                 title = title,
                 storeName = "Epic Games Store",
                 link = "https://store.epicgames.com/p/$slug",
-                claimLink = epicCheckout(element),
                 type = if (element.string("offerType") in EPIC_EXTRAS) GiveawayTypes.DLC else "Game",
                 image = image.orEmpty(),
                 endDate = parseIsoDate(end),
@@ -167,15 +166,6 @@ object StoreParsers {
                 ownedGame(ConnectedStore.EPIC, item.string("offerId") ?: title, title)
             }
         return LibraryPage(games, answer.string("nextPageToken")?.takeIf { it.isNotEmpty() })
-    }
-
-    /** Epic's last step, where only the order is left to confirm. Null when an id is missing or odd. */
-    private fun epicCheckout(element: JsonObject): String? {
-        val id = Regex("[A-Za-z0-9]+")
-        val namespace = element.string("namespace")?.takeIf(id::matches) ?: return null
-        val offer = element.string("id")?.takeIf(id::matches) ?: return null
-        return "https://store.epicgames.com/purchase" +
-            "?highlightColor=0078f2&offers=1-$namespace-$offer&orderId&purchaseToken&showNavigation=true"
     }
 
     private fun epicSlug(element: JsonObject): String? {
@@ -363,7 +353,6 @@ object StoreParsers {
         title: String,
         storeName: String,
         link: String,
-        claimLink: String? = null,
         image: String,
         type: String = "Game",
         endDate: Date? = null,
@@ -375,7 +364,7 @@ object StoreParsers {
         gamerPowerUrl = link,
         image = image,
         instructions = "",
-        openGiveaway = claimLink ?: link,
+        openGiveaway = link,
         openGiveawayUrl = link,
         platforms = "PC, $storeName",
         publishedDate = formatApiDate(Date()),

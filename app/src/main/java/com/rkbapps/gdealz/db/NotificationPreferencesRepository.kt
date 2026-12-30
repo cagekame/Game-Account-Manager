@@ -54,7 +54,8 @@ class NotificationPreferencesRepository @Inject constructor(
         // A store or type that is no longer offered must not be left as the only one allowed.
         platforms = decodeList(this[PreferenceManager.NOTIFICATION_PLATFORMS]).filter { it in GiveawayPlatformNames.ALL },
         types = decodeList(this[PreferenceManager.NOTIFICATION_TYPES]).filter { it in GiveawayTypes.ALL }
-            .ifEmpty { GiveawayTypes.DEFAULT },
+            // An earlier version saved every type by name when "All" was chosen.
+            .takeUnless { it.containsAll(GiveawayTypes.ALL) }.orEmpty(),
         quietHoursEnabled = this[PreferenceManager.IS_QUIET_HOURS_ENABLED] ?: false,
         quietHoursStart = this[PreferenceManager.QUIET_HOURS_START] ?: DEFAULT_QUIET_START,
         quietHoursEnd = this[PreferenceManager.QUIET_HOURS_END] ?: DEFAULT_QUIET_END,

@@ -319,7 +319,7 @@
     <string name="price_drop_notifications">Price drop notifications</string>
     <string name="price_drop_notifications_desc">Get alerted when a favourite drops in price</string>
     <string name="content_types">Content types</string>
-    <string name="content_types_desc">What to notify you about. DLC is only for games you own on the same store; if you choose it, you will also see it under Free</string>
+    <string name="content_types_desc">What to notify you about. DLC is only for games you own on the same store; this choice also applies to Free</string>
     <string name="stores_desc">Which stores to notify you about</string>
     <string name="quiet_hours">Quiet hours</string>
     <string name="quiet_hours_desc">Hold notifications overnight and deliver them afterwards</string>
@@ -370,7 +370,7 @@
     <string name="store_disconnect">Disconnect</string>
     <string name="store_claims_automatically">Free games can be claimed automatically</string>
     <string name="store_luna_desc">Needs Prime. Opens the game\'s page and you confirm</string>
-    <string name="store_opens_page">Opens the order and you confirm</string>
+    <string name="store_opens_page">Opens the game\'s page and you confirm</string>
     <string name="store_signed_in_button">I\'m signed in</string>
     <string name="store_connected">%1$s connected</string>
     <string name="store_not_signed_in">%1$s says you are not signed in yet</string>
