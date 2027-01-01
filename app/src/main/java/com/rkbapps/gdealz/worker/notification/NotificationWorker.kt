@@ -99,8 +99,8 @@ class NotificationWorker @AssistedInject constructor(
         const val PRIME_WORK_NAME = "GiveawayWorkerPrime"
         const val KEY_PRIME_ONLY = "prime_only"
 
-        /** Free games usually last for days, so there is no need to look more often. */
-        private const val CHECK_EVERY_HOURS = 3L
+        /** Some offers last a day only, and Android often runs a check later than asked. */
+        private const val CHECK_EVERY_HOURS = 1L
 
         fun cancelGiveawayWorker(context: Context) {
             Log.d("NotificationWorkerRepo", "Cancelling giveaway worker")
