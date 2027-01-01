@@ -326,6 +326,10 @@
     <string name="quiet_hours_start">Start</string>
     <string name="quiet_hours_end">End</string>
     <string name="quiet_hours_range">%1$s to %2$s</string>
+    <string name="battery_title">Battery saving</string>
+    <string name="battery_not_exempt_desc">Android may delay the checks by hours. Tap to let the app run on time</string>
+    <string name="battery_exempt_desc">The app is excluded, so checks are less likely to be late</string>
+    <string name="battery_page_missing">Open the battery settings of your phone to change this</string>
     <string name="send_test_notification">Send a test notification</string>
     <string name="send_test_notification_desc">Check that notifications reach this device</string>
     <string name="system_notification_settings">System notification settings</string>

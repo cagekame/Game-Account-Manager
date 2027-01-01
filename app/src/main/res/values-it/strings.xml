@@ -291,6 +291,10 @@
     <string name="quiet_hours_start">Inizio</string>
     <string name="quiet_hours_end">Fine</string>
     <string name="quiet_hours_range">Dalle %1$s alle %2$s</string>
+    <string name="battery_title">Risparmio energetico</string>
+    <string name="battery_not_exempt_desc">Android può rimandare i controlli di ore. Tocca per escludere l\'app</string>
+    <string name="battery_exempt_desc">L\'app è esclusa: i controlli ritardano meno</string>
+    <string name="battery_page_missing">Per cambiarlo apri le impostazioni della batteria del telefono</string>
     <string name="send_test_notification">Invia una notifica di prova</string>
     <string name="send_test_notification_desc">Controlla che gli avvisi arrivino su questo telefono</string>
     <string name="system_notification_settings">Impostazioni notifiche di sistema</string>

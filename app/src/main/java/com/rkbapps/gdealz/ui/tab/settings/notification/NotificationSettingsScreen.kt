@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.BatteryChargingFull
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Category
 import androidx.compose.material.icons.filled.NotificationsActive
@@ -62,6 +63,7 @@ fun NotificationSettingsScreen(
 ) {
     val context = LocalContext.current
     val prefs by viewModel.preferences.collectAsStateWithLifecycle()
+    val isBatteryExempt = isExemptFromBatterySaving()
 
     var picker by remember { mutableStateOf(PickerTarget.NONE) }
 
@@ -192,6 +194,14 @@ fun NotificationSettingsScreen(
             }
 
             item(key = "divider 3") { HorizontalDivider() }
+
+            item(key = "battery") {
+                TextWithArrow(
+                    text = stringResource(R.string.battery_title),
+                    subText = stringResource(if (isBatteryExempt) R.string.battery_exempt_desc else R.string.battery_not_exempt_desc),
+                    icon = Icons.Default.BatteryChargingFull
+                ) { openBatterySaving(context, isBatteryExempt) }
+            }
 
             item(key = "test notification") {
                 TextWithArrow(

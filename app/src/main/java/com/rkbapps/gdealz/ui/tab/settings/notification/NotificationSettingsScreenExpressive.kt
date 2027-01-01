@@ -19,6 +19,7 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.Send
+import androidx.compose.material.icons.rounded.BatteryChargingFull
 import androidx.compose.material.icons.rounded.CardGiftcard
 import androidx.compose.material.icons.rounded.Schedule
 import androidx.compose.material.icons.rounded.Settings as SettingsIcon
@@ -75,6 +76,7 @@ fun NotificationSettingsScreenExpressive(
 ) {
     val context = LocalContext.current
     val prefs by viewModel.preferences.collectAsStateWithLifecycle()
+    val isBatteryExempt = isExemptFromBatterySaving()
 
     var quietHourTarget by remember { mutableStateOf<QuietHourTarget?>(null) }
 
@@ -82,7 +84,7 @@ fun NotificationSettingsScreenExpressive(
     val deliveryAccent = GroupAccent(MaterialTheme.colorScheme.primaryContainer, MaterialTheme.colorScheme.onPrimaryContainer)
 
     val giveawayRows = if (prefs.giveawayEnabled) 3 else 1
-    val deliveryRows = if (prefs.quietHoursEnabled) 4 else 3
+    val deliveryRows = if (prefs.quietHoursEnabled) 5 else 4
 
     quietHourTarget?.let { target ->
         HourPickerDialog(
@@ -195,6 +197,22 @@ fun NotificationSettingsScreenExpressive(
                             .padding(top = RowGap)
                     )
                 }
+            }
+            item(key = "battery") {
+                SettingsRowItem(
+                    row = SettingsRow(
+                        key = "battery",
+                        icon = Icons.Rounded.BatteryChargingFull,
+                        title = stringResource(R.string.battery_title),
+                        summary = stringResource(if (isBatteryExempt) R.string.battery_exempt_desc else R.string.battery_not_exempt_desc),
+                        action = RowAction.Link { openBatterySaving(context, isBatteryExempt) }
+                    ),
+                    shape = GroupedListShapes.forIndex(deliveryRows - 3, deliveryRows),
+                    accent = deliveryAccent,
+                    modifier = Modifier
+                        .animateItem()
+                        .padding(top = RowGap)
+                )
             }
             item(key = "test_notification") {
                 SettingsRowItem(
